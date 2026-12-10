@@ -70,3 +70,9 @@ The August figure (~87% of one core) is **retracted as a headline**. It could no
 - **Run lengths and tools**: `perf stat -p <agent>` `task-clock` over the 30 s load window; achieved rates were HTTP 100% success and gRPC 199.9-200 rps in every run.
 
 The README no longer states 87% as a result.
+
+## Reproducibility of the November ladder (2026-12-10)
+
+- The table above came from a scratch script that was never committed. It was recovered from a session transcript and is now `scripts/overhead-ladder.sh`; raw outputs go to `results/`.
+- Two defects in the scratch script affect how far the table can be trusted. (1) It parsed vegeta's achieved rate wrongly (it printed `http_rps=throughput]`), so no November run checked that 500 HTTP rps was actually delivered; only the success ratio was recorded. (2) Reps 1 and 2 computed agent CPU from perf's task-clock field as if it were nanoseconds; perf writes milliseconds there, which would print 0.0, and rep 3 was patched mid-session to a different field after it did. Why reps 1 and 2 printed non-zero values is unexplained; their raw perf files were not kept.
+- The first rerun at HEAD on kernel 6.18 delivered 203-267 of the 500 HTTP rps and is labelled invalid (`results/phase-1/overhead/attempt1-invalid/README.md`). **Until a valid rerun exists, treat the November numbers as unverified.**
