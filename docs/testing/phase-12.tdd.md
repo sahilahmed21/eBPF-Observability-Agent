@@ -1,5 +1,7 @@
 # Phase 12 TDD evidence
 
+> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](../overhead.md) and `results/`.
+
 **Source plan:** [phase-12-implementation-plan.md](../phases/phase-12-implementation-plan.md)  
 **Status:** complete — claim lock 10/10 (2026-08-25).
 

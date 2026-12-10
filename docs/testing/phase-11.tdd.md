@@ -1,5 +1,7 @@
 # Phase 11 TDD evidence
 
+> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](../overhead.md) and `results/`.
+
 **Source plan:** [phase-11-implementation-plan.md](../phases/phase-11-implementation-plan.md)  
 **Status:** unit tests green; **11.4 headline measured** (WSL2 k3s 2026-08-25). &lt;2% wording **illegal**.
 

@@ -1,5 +1,7 @@
 # Roadmap & phase checklist
 
+> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](overhead.md) and `results/`.
+
 Use this as the execution checklist. Update status as milestones land.
 
 ## Phase 0 — Foundations (next)

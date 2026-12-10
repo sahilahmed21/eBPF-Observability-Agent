@@ -1,5 +1,7 @@
 # Overhead measurements
 
+> **Superseded, never filled in.** The table below is an empty template and its "< 2%" line was a target, not a result. Measured numbers are in [`docs/overhead.md`](overhead.md).
+
 Record agent cost under a **fixed** synthetic load at every phase milestone.
 Same load script → comparable numbers → honest resume metric.
 

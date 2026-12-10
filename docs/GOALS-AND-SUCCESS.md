@@ -1,5 +1,7 @@
 # Goals achieved — why this project is complete
 
+> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](overhead.md) and `results/`.
+
 **Status:** **Complete** against the VISION-95 / Milestone 12 definition of done.  
 **Date locked:** 2026-08-25 · **Claim lock:** [10/10 PASS](handoff/SESSION-VISION-95.md)  
 **Environment:** WSL2 Ubuntu + k3s (node `collosal`)
