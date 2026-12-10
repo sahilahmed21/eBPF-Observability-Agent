@@ -1,0 +1,1774 @@
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/agg.rs:224:
+         let addr = u32::from_ne_bytes([1, 1, 1, 1]);
+         let port = 1u16.to_be();
+         for i in 1..=100 {
+[31m-            agg.record(
+(B[m[31m-                &ev(EventKind::Connect, i * 1_000, 0, addr, port),
+(B[m[31m-                now,
+(B[m[31m-            );
+(B[m[32m+            agg.record(&ev(EventKind::Connect, i * 1_000, 0, addr, port), now);
+(B[m         }
+         let (_, row) = agg.rows(now).into_iter().next().unwrap();
+         assert_eq!(row.count, 100);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/cgroup_index.rs:12:
+ use std::time::Duration;
+ 
+ use log::{debug, info, warn};
+[31m-use tokio::time::{interval, MissedTickBehavior};
+(B[m[32m+use tokio::time::{MissedTickBehavior, interval};
+(B[m 
+ use crate::identity::extract_pod_uid;
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/cgroup_index.rs:144:
+     }
+ 
+     fn tempfile_dir() -> PathBuf {
+[31m-        let p = std::env::temp_dir().join(format!(
+(B[m[31m-            "obsagent-cgroup-test-{}",
+(B[m[31m-            std::process::id()
+(B[m[31m-        ));
+(B[m[32m+        let p = std::env::temp_dir().join(format!("obsagent-cgroup-test-{}", std::process::id()));
+(B[m         let _ = fs::remove_dir_all(&p);
+         fs::create_dir_all(&p).unwrap();
+         // ensure traversable
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:260:
+     fn client_write_then_read_emits_latency() {
+         let mut c = Correlator::default();
+         let now = Instant::now();
+[31m-        assert!(c
+(B[m[31m-            .observe(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let ex = c
+             .observe(
+                 &io(IoDir::Read, 3, 1_050_000_000, b"HTTP/1.1 200 OK\r\n"),
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:280:
+     fn server_read_then_write_emits_latency() {
+         let mut c = Correlator::default();
+         let now = Instant::now();
+[31m-        assert!(c
+(B[m[31m-            .observe(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let ex = c
+             .observe(&io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"), now)
+             .expect("exchange");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:294:
+     fn client_only_ignores_server_read_then_write() {
+         let mut c = Correlator::default();
+         let now = Instant::now();
+[31m-        assert!(c
+(B[m[31m-            .observe_client(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[31m-        assert!(c
+(B[m[31m-            .observe_client(
+(B[m[31m-                &io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"),
+(B[m[31m-                now,
+(B[m[31m-            )
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe_client(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe_client(&io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"), now,)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         assert_eq!(c.pending_len(), 0);
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:310:
+     fn client_only_write_then_read_emits() {
+         let mut c = Correlator::default();
+         let now = Instant::now();
+[31m-        assert!(c
+(B[m[31m-            .observe_client(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe_client(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let ex = c
+             .observe_client(
+                 &io(IoDir::Read, 3, 1_050_000_000, b"HTTP/1.1 200 OK\r\n"),
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:326:
+     fn rejects_response_as_first_half() {
+         let mut c = Correlator::default();
+         let now = Instant::now();
+[31m-        assert!(c
+(B[m[31m-            .observe(&io(IoDir::Read, 3, 1, b"HTTP/1.1 200 OK\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe(&io(IoDir::Read, 3, 1, b"HTTP/1.1 200 OK\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         assert_eq!(c.pending_len(), 0);
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:337:
+         let mut c = Correlator::default();
+         let now = Instant::now();
+         c.observe(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now);
+[31m-        assert!(c
+(B[m[31m-            .observe(&io(IoDir::Read, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe(&io(IoDir::Read, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         // Second GET restarts pending as request.
+         assert_eq!(c.pending_len(), 1);
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/correlate.rs:360:
+         let mut c = Correlator::default();
+         let now = Instant::now();
+         c.observe(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now);
+[31m-        assert!(c
+(B[m[31m-            .observe(&io(IoDir::Write, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            c.observe(&io(IoDir::Write, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let ex = c
+             .observe(&io(IoDir::Read, 3, 100, b"HTTP/1.1 200 OK\r\n"), now)
+             .expect("exchange");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:1:
+ //! RingBuf demux (Phase 2 Q5 / Phase 3 Q3): kind byte selects payload layout.
+ 
+ use obsagent_common::{
+[31m-    EventKind, FileOpEvent, FILE_OP_EVENT_SIZE, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SOCK_IO_TIMES_EVENT_SIZE,
+(B[m[31m-    SOCK_LATENCY_EVENT_SIZE, SockIoEvent, SockIoTimesEvent, SockLatencyEvent,
+(B[m[31m-    TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
+(B[m[32m+    EventKind, FILE_OP_EVENT_SIZE, FileOpEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN,
+(B[m[32m+    SOCK_IO_TIMES_EVENT_SIZE, SOCK_LATENCY_EVENT_SIZE, SockIoEvent, SockIoTimesEvent,
+(B[m[32m+    SockLatencyEvent, TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
+(B[m };
+ 
+ #[derive(Clone, Copy, Debug)]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:48:
+                 return None;
+             }
+             // SAFETY: kernel wrote SockLatencyEvent; length checked.
+[31m-            let ev = unsafe {
+(B[m[31m-                core::ptr::read_unaligned(bytes.as_ptr().cast::<SockLatencyEvent>())
+(B[m[31m-            };
+(B[m[32m+            let ev =
+(B[m[32m+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<SockLatencyEvent>()) };
+(B[m             if ev.kind != kind as u8 {
+                 return None;
+             }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:62:
+             if bytes.len() < SOCK_IO_TIMES_EVENT_SIZE {
+                 return None;
+             }
+[31m-            let ev = unsafe {
+(B[m[31m-                core::ptr::read_unaligned(bytes.as_ptr().cast::<SockIoTimesEvent>())
+(B[m[31m-            };
+(B[m[32m+            let ev =
+(B[m[32m+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<SockIoTimesEvent>()) };
+(B[m             if ev.kind != kind as u8 {
+                 return None;
+             }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:74:
+             if bytes.len() < TLS_HANDSHAKE_EVENT_SIZE {
+                 return None;
+             }
+[31m-            let ev = unsafe {
+(B[m[31m-                core::ptr::read_unaligned(bytes.as_ptr().cast::<TlsHandshakeEvent>())
+(B[m[31m-            };
+(B[m[32m+            let ev =
+(B[m[32m+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<TlsHandshakeEvent>()) };
+(B[m             if ev.kind != kind as u8 {
+                 return None;
+             }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:115:
+     use super::*;
+     use obsagent_common::{
+         EventKind, IoDir, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SOCK_IO_TIMES_EVENT_SIZE,
+[31m-        TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, SockIoTimesEvent, TlsHandshakeEvent,
+(B[m[32m+        SockIoTimesEvent, TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
+(B[m     };
+ 
+     #[test]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/decode.rs:257:
+             },
+         };
+         let bytes = unsafe {
+[31m-            core::slice::from_raw_parts(
+(B[m[31m-                (&ev as *const SockIoEvent).cast::<u8>(),
+(B[m[31m-                TLS_IO_EVENT_SIZE,
+(B[m[31m-            )
+(B[m[32m+            core::slice::from_raw_parts((&ev as *const SockIoEvent).cast::<u8>(), TLS_IO_EVENT_SIZE)
+(B[m         };
+         match decode_event(bytes) {
+             Some(DecodedEvent::TlsIo(out)) => {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/dual_plane.rs:147:
+             t_end_ns.saturating_add(w),
+         );
+         if let (Some(s), Some(e)) = (start_ts, end_fb) {
+[31m-            if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now)
+(B[m[31m-            {
+(B[m[32m+            if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now) {
+(B[m                 return Some(j);
+             }
+         }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/dual_plane.rs:229:
+     pub fn join_hit_rate(&self, now: Instant) -> f64 {
+         let w = self.window(now);
+         let n = w.total();
+[31m-        if n == 0 {
+(B[m[31m-            0.0
+(B[m[31m-        } else {
+(B[m[31m-            w.hit as f64 / n as f64
+(B[m[31m-        }
+(B[m[32m+        if n == 0 { 0.0 } else { w.hit as f64 / n as f64 }
+(B[m     }
+ 
+     pub fn handshake_p50_ns(&self) -> Option<u64> {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/evlog.rs:7:
+ 
+ use std::io::{self, Read, Write};
+ 
+[31m-use obsagent_common::{EventKind, SockIoEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN};
+(B[m[32m+use obsagent_common::{EventKind, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SockIoEvent};
+(B[m 
+ use crate::http::redact_headers;
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:15:
+ use crate::profile::ProfileStore;
+ use crate::service_map::DstId;
+ use crate::trace_export::{
+[31m-    build_span, sample_n_from_env, sampled, to_otlp_traces_json, HandshakeIndex, SpanQueue,
+(B[m[31m-    TraceMeta, SPAN_QUEUE_CAP,
+(B[m[32m+    HandshakeIndex, SPAN_QUEUE_CAP, SpanQueue, TraceMeta, build_span, sample_n_from_env, sampled,
+(B[m[32m+    to_otlp_traces_json,
+(B[m };
+ 
+ pub struct ExportHub {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:102:
+                         q.take_all()
+                     };
+                     if let (Some(url), Some(body)) = (metrics_url.as_ref(), metrics_body) {
+[31m-                        post_otlp(
+(B[m[31m-                            &client,
+(B[m[31m-                            url,
+(B[m[31m-                            body,
+(B[m[31m-                            &exported_t,
+(B[m[31m-                            &dropped_t,
+(B[m[31m-                            &reg,
+(B[m[31m-                            None,
+(B[m[31m-                        )
+(B[m[31m-                        .await;
+(B[m[32m+                        post_otlp(&client, url, body, &exported_t, &dropped_t, &reg, None).await;
+(B[m                     }
+                     if let Some(url) = traces_url.as_ref() {
+                         if !batch.is_empty() {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:247:
+             g.record(&obs);
+         }
+         let t_end_ns = meta.t_start_ns.saturating_add(latency_ns);
+[31m-        let profile_frames = self.try_profile_join(meta.tgid, meta.t_start_ns, t_end_ns, latency_ns);
+(B[m[32m+        let profile_frames =
+(B[m[32m+            self.try_profile_join(meta.tgid, meta.t_start_ns, t_end_ns, latency_ns);
+(B[m         if !self.enabled {
+             return;
+         }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:276:
+             handshake_ns,
+             profile_frames,
+         );
+[31m-        let queued = self
+(B[m[31m-            .spans
+(B[m[31m-            .lock()
+(B[m[31m-            .map(|mut q| q.push(span))
+(B[m[31m-            .unwrap_or(false);
+(B[m[32m+        let queued = self.spans.lock().map(|mut q| q.push(span)).unwrap_or(false);
+(B[m         if queued {
+             if handshake_ns.is_some() {
+                 if let Ok(mut h) = self.handshake.lock() {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:471:
+         }
+     }
+ 
+[31m-    fn hub_with_profile(enabled_otlp: bool, sample_n: u64) -> (ExportHub, Arc<Mutex<ProfileStore>>) {
+(B[m[32m+    fn hub_with_profile(
+(B[m[32m+        enabled_otlp: bool,
+(B[m[32m+        sample_n: u64,
+(B[m[32m+    ) -> (ExportHub, Arc<Mutex<ProfileStore>>) {
+(B[m         use crate::profile::{ProfileConfig, ProfileStore};
+         use std::time::Duration;
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:530:
+             })
+             .find(|m| !sampled(10, *m))
+             .expect("a non-sampled meta");
+[31m-        store
+(B[m[31m-            .lock()
+(B[m[31m-            .unwrap()
+(B[m[31m-            .push_symbolized(9, meta.t_start_ns + 1_000, vec!["handler_fn".into()]);
+(B[m[32m+        store.lock().unwrap().push_symbolized(
+(B[m[32m+            9,
+(B[m[32m+            meta.t_start_ns + 1_000,
+(B[m[32m+            vec!["handler_fn".into()],
+(B[m[32m+        );
+(B[m         hub.record_exchange(
+             "src",
+             &DstId::IpPort {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:725:
+             addr: "10.0.0.1:80".into(),
+         };
+         let now = Instant::now();
+[32m+        hub.record_exchange("src", &dst, "GET", "/a", 1, 200, "http", None, meta(), now);
+(B[m         hub.record_exchange(
+[31m-            "src", &dst, "GET", "/a", 1, 200, "http", None, meta(), now,
+(B[m[31m-        );
+(B[m[31m-        hub.record_exchange(
+(B[m             "src",
+             &dst,
+             "GET",
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/export.rs:759:
+         };
+         let now = Instant::now();
+         hub.record_exchange(
+[31m-            "src", &dst, "GET", "/fill", 1, 200, "http", None, meta(), now,
+(B[m[32m+            "src",
+(B[m[32m+            &dst,
+(B[m[32m+            "GET",
+(B[m[32m+            "/fill",
+(B[m[32m+            1,
+(B[m[32m+            200,
+(B[m[32m+            "http",
+(B[m[32m+            None,
+(B[m[32m+            meta(),
+(B[m[32m+            now,
+(B[m         );
+         hub.note_handshake(9, 4, 3_000_000, 50, now);
+         hub.record_exchange(
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/filter.rs:219:
+ /// `(remove, insert)` to move a published BPF tgid set to `desired`.
+ ///
+ /// Apply **remove first**, then insert. Only record keys whose map op succeeded.
+[31m-pub fn tgid_map_delta(
+(B[m[31m-    published: &HashSet<u32>,
+(B[m[31m-    desired: &HashSet<u32>,
+(B[m[31m-) -> (Vec<u32>, Vec<u32>) {
+(B[m[32m+pub fn tgid_map_delta(published: &HashSet<u32>, desired: &HashSet<u32>) -> (Vec<u32>, Vec<u32>) {
+(B[m     let remove: Vec<u32> = published.difference(desired).copied().collect();
+     let insert: Vec<u32> = desired.difference(published).copied().collect();
+     (remove, insert)
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/filter.rs:276:
+         None => false,
+         Some(s) => {
+             let s = s.trim();
+[31m-            !(s.is_empty() || s == "0" || s.eq_ignore_ascii_case("false") || s.eq_ignore_ascii_case("no"))
+(B[m[32m+            !(s.is_empty()
+(B[m[32m+                || s == "0"
+(B[m[32m+                || s.eq_ignore_ascii_case("false")
+(B[m[32m+                || s.eq_ignore_ascii_case("no"))
+(B[m         }
+     }
+ }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/filter.rs:298:
+ 
+     #[test]
+     fn extra_deny() {
+[31m-        let f = CommFilter::new(
+(B[m[31m-            ["nginx".into()].into_iter().collect(),
+(B[m[31m-            None,
+(B[m[31m-            false,
+(B[m[31m-        );
+(B[m[32m+        let f = CommFilter::new(["nginx".into()].into_iter().collect(), None, false);
+(B[m         assert!(!f.allow("nginx"));
+         assert!(f.allow("dockerd"));
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/filter.rs:418:
+ 
+     #[test]
+     fn thread_group_leader_requires_matching_tgid() {
+[31m-        assert!(is_thread_group_leader("Name:\tkubelet\nTgid:\t1001\n", 1001));
+(B[m[31m-        assert!(!is_thread_group_leader("Name:\tkubelet\nTgid:\t1001\n", 3003));
+(B[m[32m+        assert!(is_thread_group_leader(
+(B[m[32m+            "Name:\tkubelet\nTgid:\t1001\n",
+(B[m[32m+            1001
+(B[m[32m+        ));
+(B[m[32m+        assert!(!is_thread_group_leader(
+(B[m[32m+            "Name:\tkubelet\nTgid:\t1001\n",
+(B[m[32m+            3003
+(B[m[32m+        ));
+(B[m         assert!(!is_thread_group_leader("Name:\tkubelet\n", 1001));
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/filter.rs:480:
+         let published = HashSet::from([1u32, 2]);
+         let desired = HashSet::from([2u32, 3]);
+         let (del, ins) = tgid_map_delta(&published, &desired);
+[31m-        assert_eq!(del.into_iter().collect::<HashSet<_>>(), HashSet::from([1u32]));
+(B[m[31m-        assert_eq!(ins.into_iter().collect::<HashSet<_>>(), HashSet::from([3u32]));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            del.into_iter().collect::<HashSet<_>>(),
+(B[m[32m+            HashSet::from([1u32])
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            ins.into_iter().collect::<HashSet<_>>(),
+(B[m[32m+            HashSet::from([3u32])
+(B[m[32m+        );
+(B[m     }
+ }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/h2/conn.rs:9:
+ use obsagent_common::{IoDir, SockIoEvent};
+ 
+ use super::frame::{
+[31m-    headers_fragment, looks_like_h2, FrameHeader, CLIENT_PREFACE, FLAG_END_HEADERS, HEADER_LEN,
+(B[m[31m-    TYPE_CONTINUATION, TYPE_GOAWAY, TYPE_HEADERS, TYPE_RST_STREAM,
+(B[m[32m+    CLIENT_PREFACE, FLAG_END_HEADERS, FrameHeader, HEADER_LEN, TYPE_CONTINUATION, TYPE_GOAWAY,
+(B[m[32m+    TYPE_HEADERS, TYPE_RST_STREAM, headers_fragment, looks_like_h2,
+(B[m };
+ use super::hpack::Decoder;
+ use crate::correlate::TIMEOUT;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/h2/conn.rs:382:
+     outcome
+ }
+ 
+[31m-fn apply_control(
+(B[m[31m-    conn: &mut H2Conn,
+(B[m[31m-    dir: IoDir,
+(B[m[31m-    hdr: FrameHeader,
+(B[m[31m-    outcome: &mut FrameOutcome,
+(B[m[31m-) {
+(B[m[32m+fn apply_control(conn: &mut H2Conn, dir: IoDir, hdr: FrameHeader, outcome: &mut FrameOutcome) {
+(B[m     match hdr.ty {
+         TYPE_RST_STREAM => {
+             conn.streams.remove(&hdr.stream_id);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/h2/conn.rs:451:
+ }
+ 
+ fn waiting_preface(buf: &[u8]) -> bool {
+[31m-    buf.starts_with(b"PRI")
+(B[m[31m-        && buf.len() < CLIENT_PREFACE.len()
+(B[m[31m-        && CLIENT_PREFACE.starts_with(buf)
+(B[m[32m+    buf.starts_with(b"PRI") && buf.len() < CLIENT_PREFACE.len() && CLIENT_PREFACE.starts_with(buf)
+(B[m }
+ 
+ fn strip_preface(buf: &mut Vec<u8>) {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/h2/hpack.rs:163:
+         }
+     }
+ 
+[31m-    fn decode_literal<'a>(
+(B[m[31m-        &self,
+(B[m[31m-        src: &'a [u8],
+(B[m[31m-        prefix: u8,
+(B[m[31m-    ) -> Option<(String, String, &'a [u8])> {
+(B[m[32m+    fn decode_literal<'a>(&self, src: &'a [u8], prefix: u8) -> Option<(String, String, &'a [u8])> {
+(B[m         let (idx, rest) = decode_int(src, prefix)?;
+         let (name, rest) = if idx == 0 {
+             decode_string(rest)?
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/h2/hpack.rs:255:
+ 
+ /// RFC 7541 Appendix B: (code, bit length) for symbols 0..=255; EOS = 256.
+ const HUFF: [(u32, u8); 257] = [
+[31m-    (0x1ff8, 13), (0x7fffd8, 23), (0xfffffe2, 28), (0xfffffe3, 28),
+(B[m[31m-    (0xfffffe4, 28), (0xfffffe5, 28), (0xfffffe6, 28), (0xfffffe7, 28),
+(B[m[31m-    (0xfffffe8, 28), (0xffffea, 24), (0x3ffffffc, 30), (0xfffffe9, 28),
+(B[m[31m-    (0xfffffea, 28), (0x3ffffffd, 30), (0xfffffeb, 28), (0xfffffec, 28),
+(B[m[31m-    (0xfffffed, 28), (0xfffffee, 28), (0xfffffef, 28), (0xffffff0, 28),
+(B[m[31m-    (0xffffff1, 28), (0xffffff2, 28), (0x3ffffffe, 30), (0xffffff3, 28),
+(B[m[31m-    (0xffffff4, 28), (0xffffff5, 28), (0xffffff6, 28), (0xffffff7, 28),
+(B[m[31m-    (0xffffff8, 28), (0xffffff9, 28), (0xffffffa, 28), (0xffffffb, 28),
+(B[m[31m-    (0x14, 6), (0x3f8, 10), (0x3f9, 10), (0xffa, 12),
+(B[m[31m-    (0x1ff9, 13), (0x15, 6), (0xf8, 8), (0x7fa, 11),
+(B[m[31m-    (0x3fa, 10), (0x3fb, 10), (0xf9, 8), (0x7fb, 11),
+(B[m[31m-    (0xfa, 8), (0x16, 6), (0x17, 6), (0x18, 6),
+(B[m[31m-    (0x0, 5), (0x1, 5), (0x2, 5), (0x19, 6),
+(B[m[31m-    (0x1a, 6), (0x1b, 6), (0x1c, 6), (0x1d, 6),
+(B[m[31m-    (0x1e, 6), (0x1f, 6), (0x5c, 7), (0xfb, 8),
+(B[m[31m-    (0x7ffc, 15), (0x20, 6), (0xffb, 12), (0x3fc, 10),
+(B[m[31m-    (0x1ffa, 13), (0x21, 6), (0x5d, 7), (0x5e, 7),
+(B[m[31m-    (0x5f, 7), (0x60, 7), (0x61, 7), (0x62, 7),
+(B[m[31m-    (0x63, 7), (0x64, 7), (0x65, 7), (0x66, 7),
+(B[m[31m-    (0x67, 7), (0x68, 7), (0x69, 7), (0x6a, 7),
+(B[m[31m-    (0x6b, 7), (0x6c, 7), (0x6d, 7), (0x6e, 7),
+(B[m[31m-    (0x6f, 7), (0x70, 7), (0x71, 7), (0x72, 7),
+(B[m[31m-    (0xfc, 8), (0x73, 7), (0xfd, 8), (0x1ffb, 13),
+(B[m[31m-    (0x7fff0, 19), (0x1ffc, 13), (0x3ffc, 14), (0x22, 6),
+(B[m[31m-    (0x7ffd, 15), (0x3, 5), (0x23, 6), (0x4, 5),
+(B[m[31m-    (0x24, 6), (0x5, 5), (0x25, 6), (0x26, 6),
+(B[m[31m-    (0x27, 6), (0x6, 5), (0x74, 7), (0x75, 7),
+(B[m[31m-    (0x28, 6), (0x29, 6), (0x2a, 6), (0x7, 5),
+(B[m[31m-    (0x2b, 6), (0x76, 7), (0x2c, 6), (0x8, 5),
+(B[m[31m-    (0x9, 5), (0x2d, 6), (0x77, 7), (0x78, 7),
+(B[m[31m-    (0x79, 7), (0x7a, 7), (0x7b, 7), (0x7ffe, 15),
+(B[m[31m-    (0x7fc, 11), (0x3ffd, 14), (0x1ffd, 13), (0xffffffc, 28),
+(B[m[31m-    (0xfffe6, 20), (0x3fffd2, 22), (0xfffe7, 20), (0xfffe8, 20),
+(B[m[31m-    (0x3fffd3, 22), (0x3fffd4, 22), (0x3fffd5, 22), (0x7fffd9, 23),
+(B[m[31m-    (0x3fffd6, 22), (0x7fffda, 23), (0x7fffdb, 23), (0x7fffdc, 23),
+(B[m[31m-    (0x7fffdd, 23), (0x7fffde, 23), (0xffffeb, 24), (0x7fffdf, 23),
+(B[m[31m-    (0xffffec, 24), (0xffffed, 24), (0x3fffd7, 22), (0x7fffe0, 23),
+(B[m[31m-    (0xffffee, 24), (0x7fffe1, 23), (0x7fffe2, 23), (0x7fffe3, 23),
+(B[m[31m-    (0x7fffe4, 23), (0x1fffdc, 21), (0x3fffd8, 22), (0x7fffe5, 23),
+(B[m[31m-    (0x3fffd9, 22), (0x7fffe6, 23), (0x7fffe7, 23), (0xffffef, 24),
+(B[m[31m-    (0x3fffda, 22), (0x1fffdd, 21), (0xfffe9, 20), (0x3fffdb, 22),
+(B[m[31m-    (0x3fffdc, 22), (0x7fffe8, 23), (0x7fffe9, 23), (0x1fffde, 21),
+(B[m[31m-    (0x7fffea, 23), (0x3fffdd, 22), (0x3fffde, 22), (0xfffff0, 24),
+(B[m[31m-    (0x1fffdf, 21), (0x3fffdf, 22), (0x7fffeb, 23), (0x7fffec, 23),
+(B[m[31m-    (0x1fffe0, 21), (0x1fffe1, 21), (0x3fffe0, 22), (0x1fffe2, 21),
+(B[m[31m-    (0x7fffed, 23), (0x3fffe1, 22), (0x7fffee, 23), (0x7fffef, 23),
+(B[m[31m-    (0xfffea, 20), (0x3fffe2, 22), (0x3fffe3, 22), (0x3fffe4, 22),
+(B[m[31m-    (0x7ffff0, 23), (0x3fffe5, 22), (0x3fffe6, 22), (0x7ffff1, 23),
+(B[m[31m-    (0x3ffffe0, 26), (0x3ffffe1, 26), (0xfffeb, 20), (0x7fff1, 19),
+(B[m[31m-    (0x3fffe7, 22), (0x7ffff2, 23), (0x3fffe8, 22), (0x1ffffec, 25),
+(B[m[31m-    (0x3ffffe2, 26), (0x3ffffe3, 26), (0x3ffffe4, 26), (0x7ffffde, 27),
+(B[m[31m-    (0x7ffffdf, 27), (0x3ffffe5, 26), (0xfffff1, 24), (0x1ffffed, 25),
+(B[m[31m-    (0x7fff2, 19), (0x1fffe3, 21), (0x3ffffe6, 26), (0x7ffffe0, 27),
+(B[m[31m-    (0x7ffffe1, 27), (0x3ffffe7, 26), (0x7ffffe2, 27), (0xfffff2, 24),
+(B[m[31m-    (0x1fffe4, 21), (0x1fffe5, 21), (0x3ffffe8, 26), (0x3ffffe9, 26),
+(B[m[31m-    (0xffffffd, 28), (0x7ffffe3, 27), (0x7ffffe4, 27), (0x7ffffe5, 27),
+(B[m[31m-    (0xfffec, 20), (0xfffff3, 24), (0xfffed, 20), (0x1fffe6, 21),
+(B[m[31m-    (0x3fffe9, 22), (0x1fffe7, 21), (0x1fffe8, 21), (0x7ffff3, 23),
+(B[m[31m-    (0x3fffea, 22), (0x3fffeb, 22), (0x1ffffee, 25), (0x1ffffef, 25),
+(B[m[31m-    (0xfffff4, 24), (0xfffff5, 24), (0x3ffffea, 26), (0x7ffff4, 23),
+(B[m[31m-    (0x3ffffeb, 26), (0x7ffffe6, 27), (0x3ffffec, 26), (0x3ffffed, 26),
+(B[m[31m-    (0x7ffffe7, 27), (0x7ffffe8, 27), (0x7ffffe9, 27), (0x7ffffea, 27),
+(B[m[31m-    (0x7ffffeb, 27), (0xffffffe, 28), (0x7ffffec, 27), (0x7ffffed, 27),
+(B[m[31m-    (0x7ffffee, 27), (0x7ffffef, 27), (0x7fffff0, 27), (0x3ffffee, 26),
+(B[m[32m+    (0x1ff8, 13),
+(B[m[32m+    (0x7fffd8, 23),
+(B[m[32m+    (0xfffffe2, 28),
+(B[m[32m+    (0xfffffe3, 28),
+(B[m[32m+    (0xfffffe4, 28),
+(B[m[32m+    (0xfffffe5, 28),
+(B[m[32m+    (0xfffffe6, 28),
+(B[m[32m+    (0xfffffe7, 28),
+(B[m[32m+    (0xfffffe8, 28),
+(B[m[32m+    (0xffffea, 24),
+(B[m[32m+    (0x3ffffffc, 30),
+(B[m[32m+    (0xfffffe9, 28),
+(B[m[32m+    (0xfffffea, 28),
+(B[m[32m+    (0x3ffffffd, 30),
+(B[m[32m+    (0xfffffeb, 28),
+(B[m[32m+    (0xfffffec, 28),
+(B[m[32m+    (0xfffffed, 28),
+(B[m[32m+    (0xfffffee, 28),
+(B[m[32m+    (0xfffffef, 28),
+(B[m[32m+    (0xffffff0, 28),
+(B[m[32m+    (0xffffff1, 28),
+(B[m[32m+    (0xffffff2, 28),
+(B[m[32m+    (0x3ffffffe, 30),
+(B[m[32m+    (0xffffff3, 28),
+(B[m[32m+    (0xffffff4, 28),
+(B[m[32m+    (0xffffff5, 28),
+(B[m[32m+    (0xffffff6, 28),
+(B[m[32m+    (0xffffff7, 28),
+(B[m[32m+    (0xffffff8, 28),
+(B[m[32m+    (0xffffff9, 28),
+(B[m[32m+    (0xffffffa, 28),
+(B[m[32m+    (0xffffffb, 28),
+(B[m[32m+    (0x14, 6),
+(B[m[32m+    (0x3f8, 10),
+(B[m[32m+    (0x3f9, 10),
+(B[m[32m+    (0xffa, 12),
+(B[m[32m+    (0x1ff9, 13),
+(B[m[32m+    (0x15, 6),
+(B[m[32m+    (0xf8, 8),
+(B[m[32m+    (0x7fa, 11),
+(B[m[32m+    (0x3fa, 10),
+(B[m[32m+    (0x3fb, 10),
+(B[m[32m+    (0xf9, 8),
+(B[m[32m+    (0x7fb, 11),
+(B[m[32m+    (0xfa, 8),
+(B[m[32m+    (0x16, 6),
+(B[m[32m+    (0x17, 6),
+(B[m[32m+    (0x18, 6),
+(B[m[32m+    (0x0, 5),
+(B[m[32m+    (0x1, 5),
+(B[m[32m+    (0x2, 5),
+(B[m[32m+    (0x19, 6),
+(B[m[32m+    (0x1a, 6),
+(B[m[32m+    (0x1b, 6),
+(B[m[32m+    (0x1c, 6),
+(B[m[32m+    (0x1d, 6),
+(B[m[32m+    (0x1e, 6),
+(B[m[32m+    (0x1f, 6),
+(B[m[32m+    (0x5c, 7),
+(B[m[32m+    (0xfb, 8),
+(B[m[32m+    (0x7ffc, 15),
+(B[m[32m+    (0x20, 6),
+(B[m[32m+    (0xffb, 12),
+(B[m[32m+    (0x3fc, 10),
+(B[m[32m+    (0x1ffa, 13),
+(B[m[32m+    (0x21, 6),
+(B[m[32m+    (0x5d, 7),
+(B[m[32m+    (0x5e, 7),
+(B[m[32m+    (0x5f, 7),
+(B[m[32m+    (0x60, 7),
+(B[m[32m+    (0x61, 7),
+(B[m[32m+    (0x62, 7),
+(B[m[32m+    (0x63, 7),
+(B[m[32m+    (0x64, 7),
+(B[m[32m+    (0x65, 7),
+(B[m[32m+    (0x66, 7),
+(B[m[32m+    (0x67, 7),
+(B[m[32m+    (0x68, 7),
+(B[m[32m+    (0x69, 7),
+(B[m[32m+    (0x6a, 7),
+(B[m[32m+    (0x6b, 7),
+(B[m[32m+    (0x6c, 7),
+(B[m[32m+    (0x6d, 7),
+(B[m[32m+    (0x6e, 7),
+(B[m[32m+    (0x6f, 7),
+(B[m[32m+    (0x70, 7),
+(B[m[32m+    (0x71, 7),
+(B[m[32m+    (0x72, 7),
+(B[m[32m+    (0xfc, 8),
+(B[m[32m+    (0x73, 7),
+(B[m[32m+    (0xfd, 8),
+(B[m[32m+    (0x1ffb, 13),
+(B[m[32m+    (0x7fff0, 19),
+(B[m[32m+    (0x1ffc, 13),
+(B[m[32m+    (0x3ffc, 14),
+(B[m[32m+    (0x22, 6),
+(B[m[32m+    (0x7ffd, 15),
+(B[m[32m+    (0x3, 5),
+(B[m[32m+    (0x23, 6),
+(B[m[32m+    (0x4, 5),
+(B[m[32m+    (0x24, 6),
+(B[m[32m+    (0x5, 5),
+(B[m[32m+    (0x25, 6),
+(B[m[32m+    (0x26, 6),
+(B[m[32m+    (0x27, 6),
+(B[m[32m+    (0x6, 5),
+(B[m[32m+    (0x74, 7),
+(B[m[32m+    (0x75, 7),
+(B[m[32m+    (0x28, 6),
+(B[m[32m+    (0x29, 6),
+(B[m[32m+    (0x2a, 6),
+(B[m[32m+    (0x7, 5),
+(B[m[32m+    (0x2b, 6),
+(B[m[32m+    (0x76, 7),
+(B[m[32m+    (0x2c, 6),
+(B[m[32m+    (0x8, 5),
+(B[m[32m+    (0x9, 5),
+(B[m[32m+    (0x2d, 6),
+(B[m[32m+    (0x77, 7),
+(B[m[32m+    (0x78, 7),
+(B[m[32m+    (0x79, 7),
+(B[m[32m+    (0x7a, 7),
+(B[m[32m+    (0x7b, 7),
+(B[m[32m+    (0x7ffe, 15),
+(B[m[32m+    (0x7fc, 11),
+(B[m[32m+    (0x3ffd, 14),
+(B[m[32m+    (0x1ffd, 13),
+(B[m[32m+    (0xffffffc, 28),
+(B[m[32m+    (0xfffe6, 20),
+(B[m[32m+    (0x3fffd2, 22),
+(B[m[32m+    (0xfffe7, 20),
+(B[m[32m+    (0xfffe8, 20),
+(B[m[32m+    (0x3fffd3, 22),
+(B[m[32m+    (0x3fffd4, 22),
+(B[m[32m+    (0x3fffd5, 22),
+(B[m[32m+    (0x7fffd9, 23),
+(B[m[32m+    (0x3fffd6, 22),
+(B[m[32m+    (0x7fffda, 23),
+(B[m[32m+    (0x7fffdb, 23),
+(B[m[32m+    (0x7fffdc, 23),
+(B[m[32m+    (0x7fffdd, 23),
+(B[m[32m+    (0x7fffde, 23),
+(B[m[32m+    (0xffffeb, 24),
+(B[m[32m+    (0x7fffdf, 23),
+(B[m[32m+    (0xffffec, 24),
+(B[m[32m+    (0xffffed, 24),
+(B[m[32m+    (0x3fffd7, 22),
+(B[m[32m+    (0x7fffe0, 23),
+(B[m[32m+    (0xffffee, 24),
+(B[m[32m+    (0x7fffe1, 23),
+(B[m[32m+    (0x7fffe2, 23),
+(B[m[32m+    (0x7fffe3, 23),
+(B[m[32m+    (0x7fffe4, 23),
+(B[m[32m+    (0x1fffdc, 21),
+(B[m[32m+    (0x3fffd8, 22),
+(B[m[32m+    (0x7fffe5, 23),
+(B[m[32m+    (0x3fffd9, 22),
+(B[m[32m+    (0x7fffe6, 23),
+(B[m[32m+    (0x7fffe7, 23),
+(B[m[32m+    (0xffffef, 24),
+(B[m[32m+    (0x3fffda, 22),
+(B[m[32m+    (0x1fffdd, 21),
+(B[m[32m+    (0xfffe9, 20),
+(B[m[32m+    (0x3fffdb, 22),
+(B[m[32m+    (0x3fffdc, 22),
+(B[m[32m+    (0x7fffe8, 23),
+(B[m[32m+    (0x7fffe9, 23),
+(B[m[32m+    (0x1fffde, 21),
+(B[m[32m+    (0x7fffea, 23),
+(B[m[32m+    (0x3fffdd, 22),
+(B[m[32m+    (0x3fffde, 22),
+(B[m[32m+    (0xfffff0, 24),
+(B[m[32m+    (0x1fffdf, 21),
+(B[m[32m+    (0x3fffdf, 22),
+(B[m[32m+    (0x7fffeb, 23),
+(B[m[32m+    (0x7fffec, 23),
+(B[m[32m+    (0x1fffe0, 21),
+(B[m[32m+    (0x1fffe1, 21),
+(B[m[32m+    (0x3fffe0, 22),
+(B[m[32m+    (0x1fffe2, 21),
+(B[m[32m+    (0x7fffed, 23),
+(B[m[32m+    (0x3fffe1, 22),
+(B[m[32m+    (0x7fffee, 23),
+(B[m[32m+    (0x7fffef, 23),
+(B[m[32m+    (0xfffea, 20),
+(B[m[32m+    (0x3fffe2, 22),
+(B[m[32m+    (0x3fffe3, 22),
+(B[m[32m+    (0x3fffe4, 22),
+(B[m[32m+    (0x7ffff0, 23),
+(B[m[32m+    (0x3fffe5, 22),
+(B[m[32m+    (0x3fffe6, 22),
+(B[m[32m+    (0x7ffff1, 23),
+(B[m[32m+    (0x3ffffe0, 26),
+(B[m[32m+    (0x3ffffe1, 26),
+(B[m[32m+    (0xfffeb, 20),
+(B[m[32m+    (0x7fff1, 19),
+(B[m[32m+    (0x3fffe7, 22),
+(B[m[32m+    (0x7ffff2, 23),
+(B[m[32m+    (0x3fffe8, 22),
+(B[m[32m+    (0x1ffffec, 25),
+(B[m[32m+    (0x3ffffe2, 26),
+(B[m[32m+    (0x3ffffe3, 26),
+(B[m[32m+    (0x3ffffe4, 26),
+(B[m[32m+    (0x7ffffde, 27),
+(B[m[32m+    (0x7ffffdf, 27),
+(B[m[32m+    (0x3ffffe5, 26),
+(B[m[32m+    (0xfffff1, 24),
+(B[m[32m+    (0x1ffffed, 25),
+(B[m[32m+    (0x7fff2, 19),
+(B[m[32m+    (0x1fffe3, 21),
+(B[m[32m+    (0x3ffffe6, 26),
+(B[m[32m+    (0x7ffffe0, 27),
+(B[m[32m+    (0x7ffffe1, 27),
+(B[m[32m+    (0x3ffffe7, 26),
+(B[m[32m+    (0x7ffffe2, 27),
+(B[m[32m+    (0xfffff2, 24),
+(B[m[32m+    (0x1fffe4, 21),
+(B[m[32m+    (0x1fffe5, 21),
+(B[m[32m+    (0x3ffffe8, 26),
+(B[m[32m+    (0x3ffffe9, 26),
+(B[m[32m+    (0xffffffd, 28),
+(B[m[32m+    (0x7ffffe3, 27),
+(B[m[32m+    (0x7ffffe4, 27),
+(B[m[32m+    (0x7ffffe5, 27),
+(B[m[32m+    (0xfffec, 20),
+(B[m[32m+    (0xfffff3, 24),
+(B[m[32m+    (0xfffed, 20),
+(B[m[32m+    (0x1fffe6, 21),
+(B[m[32m+    (0x3fffe9, 22),
+(B[m[32m+    (0x1fffe7, 21),
+(B[m[32m+    (0x1fffe8, 21),
+(B[m[32m+    (0x7ffff3, 23),
+(B[m[32m+    (0x3fffea, 22),
+(B[m[32m+    (0x3fffeb, 22),
+(B[m[32m+    (0x1ffffee, 25),
+(B[m[32m+    (0x1ffffef, 25),
+(B[m[32m+    (0xfffff4, 24),
+(B[m[32m+    (0xfffff5, 24),
+(B[m[32m+    (0x3ffffea, 26),
+(B[m[32m+    (0x7ffff4, 23),
+(B[m[32m+    (0x3ffffeb, 26),
+(B[m[32m+    (0x7ffffe6, 27),
+(B[m[32m+    (0x3ffffec, 26),
+(B[m[32m+    (0x3ffffed, 26),
+(B[m[32m+    (0x7ffffe7, 27),
+(B[m[32m+    (0x7ffffe8, 27),
+(B[m[32m+    (0x7ffffe9, 27),
+(B[m[32m+    (0x7ffffea, 27),
+(B[m[32m+    (0x7ffffeb, 27),
+(B[m[32m+    (0xffffffe, 28),
+(B[m[32m+    (0x7ffffec, 27),
+(B[m[32m+    (0x7ffffed, 27),
+(B[m[32m+    (0x7ffffee, 27),
+(B[m[32m+    (0x7ffffef, 27),
+(B[m[32m+    (0x7fffff0, 27),
+(B[m[32m+    (0x3ffffee, 26),
+(B[m     (0x3fffffff, 30),
+ ];
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/http.rs:55:
+ /// Strip sensitive headers in-place (Q14). Prefix bytes are not span
+ /// attributes; call this if a future sink exports raw prefixes.
+ pub fn redact_headers(buf: &mut [u8]) {
+[31m-    for header in [b"authorization:" as &[u8], b"cookie:", b"set-cookie:", b"api-key:"] {
+(B[m[32m+    for header in [
+(B[m[32m+        b"authorization:" as &[u8],
+(B[m[32m+        b"cookie:",
+(B[m[32m+        b"set-cookie:",
+(B[m[32m+        b"api-key:",
+(B[m[32m+    ] {
+(B[m         redact_header_line(buf, header);
+     }
+ }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/http.rs:89:
+     }
+     let parts: Vec<&str> = path
+         .split('/')
+[31m-        .map(|seg| {
+(B[m[31m-            if is_numeric_id(seg) {
+(B[m[31m-                ":id"
+(B[m[31m-            } else {
+(B[m[31m-                seg
+(B[m[31m-            }
+(B[m[31m-        })
+(B[m[32m+        .map(|seg| if is_numeric_id(seg) { ":id" } else { seg })
+(B[m         .collect();
+     let joined = parts.join("/");
+     if joined.is_empty() {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/http.rs:146:
+     #[test]
+     fn normalize_numeric_segments() {
+         assert_eq!(normalize_path("/users/123"), "/users/:id");
+[31m-        assert_eq!(normalize_path("/users/123/posts/456"), "/users/:id/posts/:id");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            normalize_path("/users/123/posts/456"),
+(B[m[32m+            "/users/:id/posts/:id"
+(B[m[32m+        );
+(B[m         assert_eq!(normalize_path("/health"), "/health");
+         assert_eq!(normalize_path("/"), "/");
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/identity.rs:68:
+ /// Use `/host/proc` only when this process is visible there (hostPID DaemonSet).
+ /// An empty leftover `/host/proc` on a laptop must not hide `/proc/<pid>/comm`.
+ fn choose_proc_root(host_proc: &Path, self_pid: u32, fallback: &Path) -> PathBuf {
+[31m-    if host_proc
+(B[m[31m-        .join(self_pid.to_string())
+(B[m[31m-        .join("comm")
+(B[m[31m-        .is_file()
+(B[m[31m-    {
+(B[m[32m+    if host_proc.join(self_pid.to_string()).join("comm").is_file() {
+(B[m         host_proc.to_path_buf()
+     } else {
+         fallback.to_path_buf()
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/identity.rs:101:
+         }
+         let id = self.resolve_uncached(tgid);
+         if self.cache.len() >= CACHE_CAP {
+[31m-            self.cache.retain(|_, e| now.duration_since(e.at) <= CACHE_TTL);
+(B[m[32m+            self.cache
+(B[m[32m+                .retain(|_, e| now.duration_since(e.at) <= CACHE_TTL);
+(B[m         }
+         if self.cache.len() >= CACHE_CAP {
+             self.cache.clear();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/identity.rs:365:
+ 
+     #[test]
+     fn host_proc_ignored_unless_self_comm_exists() {
+[31m-        let missing = std::env::temp_dir().join(format!(
+(B[m[31m-            "obsagent-host-missing-{}",
+(B[m[31m-            std::process::id()
+(B[m[31m-        ));
+(B[m[32m+        let missing =
+(B[m[32m+            std::env::temp_dir().join(format!("obsagent-host-missing-{}", std::process::id()));
+(B[m         let _ = fs::remove_dir_all(&missing);
+         fs::create_dir_all(&missing).unwrap();
+         let fb = Path::new("/proc");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/identity.rs:411:
+         let mut r = IdentityResolver::new(&dir);
+         let id = r.resolve(42, Instant::now());
+         assert_eq!(id.comm, "demo");
+[31m-        assert_eq!(id.pod_uid.as_deref(), Some("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            id.pod_uid.as_deref(),
+(B[m[32m+            Some("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+(B[m[32m+        );
+(B[m         assert!(id.label.starts_with("pod:aaaaaaaa"));
+         let _ = fs::remove_dir_all(&dir);
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/ingest.rs:8:
+ use obsagent_common::{IoDir, SockIoEvent};
+ 
+ use crate::correlate::{Correlator, Exchange};
+[31m-use crate::h2::{looks_like_h2, looks_like_http11, H2Exchange, H2Registry};
+(B[m[32m+use crate::h2::{H2Exchange, H2Registry, looks_like_h2, looks_like_http11};
+(B[m use crate::llm::{LlmCall, LlmTracker};
+ use crate::reassemble::Reassembler;
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/k8s_index.rs:371:
+                 .by_uid
+                 .insert(uid.to_string(), (ns.to_string(), name.to_string()));
+         }
+[31m-        let deleting = meta.deletion_timestamp.as_deref().is_some_and(|s| !s.is_empty());
+(B[m[32m+        let deleting = meta
+(B[m[32m+            .deletion_timestamp
+(B[m[32m+            .as_deref()
+(B[m[32m+            .is_some_and(|s| !s.is_empty());
+(B[m         let host_network = item.spec.as_ref().is_some_and(|s| s.host_network);
+[31m-        let running = item
+(B[m[31m-            .status
+(B[m[31m-            .as_ref()
+(B[m[31m-            .and_then(|s| s.phase.as_deref())
+(B[m[31m-            == Some("Running");
+(B[m[32m+        let running = item.status.as_ref().and_then(|s| s.phase.as_deref()) == Some("Running");
+(B[m         if !running || host_network || deleting {
+             continue;
+         }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/k8s_index.rs:633:
+     fn empty_items_is_ok_empty() {
+         let idx = parse_pod_list_json(r#"{"items":[]}"#).unwrap();
+         assert!(idx.is_empty());
+[31m-        assert!(parse_service_cluster_ips(r#"{"items":[]}"#).unwrap().is_empty());
+(B[m[32m+        assert!(
+(B[m[32m+            parse_service_cluster_ips(r#"{"items":[]}"#)
+(B[m[32m+                .unwrap()
+(B[m[32m+                .is_empty()
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/k8s_index.rs:734:
+         acc.absorb_pods(p2);
+         assert_eq!(acc.lookup_uid("ua"), Some(("demo".into(), "a".into())));
+         assert_eq!(acc.lookup_uid("ub"), Some(("demo".into(), "b".into())));
+[31m-        assert_eq!(acc.lookup_ip(v4(10, 0, 0, 2)), Some(("demo".into(), "b".into())));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            acc.lookup_ip(v4(10, 0, 0, 2)),
+(B[m[32m+            Some(("demo".into(), "b".into()))
+(B[m[32m+        );
+(B[m     }
+ }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:36:
+ use agg::Aggregator;
+ use anyhow::Context as _;
+ use aya::maps::{Array, HashMap as AyaHashMap, MapData, RingBuf};
+[31m-use aya::programs::uprobe::UProbeScope;
+(B[m use aya::programs::perf_event::{
+     PerfEvent, PerfEventConfig, PerfEventScope, SamplePolicy, SoftwareEvent,
+ };
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:43:
+[32m+use aya::programs::uprobe::UProbeScope;
+(B[m use aya::programs::{KProbe, TracePoint, UProbe};
+ use aya::util::online_cpus;
+[31m-use cgroup_index::{spawn_cgroup_index_if_configured, CgroupPodIndex};
+(B[m[32m+use cgroup_index::{CgroupPodIndex, spawn_cgroup_index_if_configured};
+(B[m use correlate::{Correlator, Exchange, PeerAddr};
+ use decode::{DecodedEvent, decode_event};
+ use dual_plane::DualPlane;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:49:
+ use export::ExportHub;
+ use filter::{
+[31m-    allowed_tgids_from_proc, classify_ingest, collect_self_ids, denied_tgids_from_proc,
+(B[m[31m-    is_otlp_export_route, tgid_map_delta, CommFilter, IngestSkip,
+(B[m[32m+    CommFilter, IngestSkip, allowed_tgids_from_proc, classify_ingest, collect_self_ids,
+(B[m[32m+    denied_tgids_from_proc, is_otlp_export_route, tgid_map_delta,
+(B[m };
+ use h2::{H2Exchange, H2Registry};
+[31m-use http::{normalize_path, parse_exchange, HttpEndpoint, ParsedExchange};
+(B[m[32m+use http::{HttpEndpoint, ParsedExchange, normalize_path, parse_exchange};
+(B[m use http_agg::HttpAggregator;
+ use identity::IdentityResolver;
+[31m-use k8s_index::{spawn_pod_index_if_configured, PodIndex};
+(B[m[32m+use k8s_index::{PodIndex, spawn_pod_index_if_configured};
+(B[m use llm::LlmTracker;
+ use obsagent_common::{IoDir, SockIoEvent, SockMeta};
+ use peer_cache::PeerCache;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:62:
+ use profile::{ProfileConfig, ProfileStore};
+ use reassemble::Reassembler;
+[32m+use service_map::{DstId, MapRecord, ServiceMap, format_peer};
+(B[m use stack_decode::decode_stack_sample;
+ use symbolize::StackSymbolizer;
+[31m-use service_map::{format_peer, DstId, MapRecord, ServiceMap};
+(B[m use trace_export::TraceMeta;
+ #[rustfmt::skip]
+ use log::{debug, info, warn};
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:90:
+ 
+     let args: Vec<String> = std::env::args().collect();
+     if args.get(1).map(String::as_str) == Some("replay") {
+[31m-        let path = args.get(2).context("usage: obsagent replay <events.evlog>")?;
+(B[m[32m+        let path = args
+(B[m[32m+            .get(2)
+(B[m[32m+            .context("usage: obsagent replay <events.evlog>")?;
+(B[m         return run_replay(path);
+     }
+     let mut recorder = open_recorder()?;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:114:
+             warn!("failed to initialize eBPF logger: {e}");
+         }
+         Ok(logger) => {
+[31m-            let mut logger =
+(B[m[31m-                AsyncFd::with_interest(logger, tokio::io::Interest::READABLE)?;
+(B[m[32m+            let mut logger = AsyncFd::with_interest(logger, tokio::io::Interest::READABLE)?;
+(B[m             tokio::task::spawn(async move {
+                 loop {
+                     let mut guard = logger.readable_mut().await.unwrap();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:144:
+     if std::env::var("OBSAGENT_FILEOPS").is_ok_and(|v| !v.is_empty() && v != "0") {
+         attach_tp(&mut ebpf, "enter_openat", "syscalls", "sys_enter_openat")?;
+         attach_tp(&mut ebpf, "enter_execve", "syscalls", "sys_enter_execve")?;
+[31m-        warn!("OBSAGENT_FILEOPS: openat/execve probes attached (high event rate; scope with OBSAGENT_COMM_ALLOW)");
+(B[m[32m+        warn!(
+(B[m[32m+            "OBSAGENT_FILEOPS: openat/execve probes attached (high event rate; scope with OBSAGENT_COMM_ALLOW)"
+(B[m[32m+        );
+(B[m     }
+     attach_tp(&mut ebpf, "enter_read", "syscalls", "sys_enter_read")?;
+     attach_tp(&mut ebpf, "exit_read", "syscalls", "sys_exit_read")?;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:153:
+     // Q2 revised: glibc TcpStream uses sendto/recvfrom (strace evidence 2026-08-07).
+     attach_tp(&mut ebpf, "enter_sendto", "syscalls", "sys_enter_sendto")?;
+     attach_tp(&mut ebpf, "exit_sendto", "syscalls", "sys_exit_sendto")?;
+[31m-    attach_tp(&mut ebpf, "enter_recvfrom", "syscalls", "sys_enter_recvfrom")?;
+(B[m[32m+    attach_tp(
+(B[m[32m+        &mut ebpf,
+(B[m[32m+        "enter_recvfrom",
+(B[m[32m+        "syscalls",
+(B[m[32m+        "sys_enter_recvfrom",
+(B[m[32m+    )?;
+(B[m     attach_tp(&mut ebpf, "exit_recvfrom", "syscalls", "sys_exit_recvfrom")?;
+     attach_tp(&mut ebpf, "enter_readv", "syscalls", "sys_enter_readv")?;
+     attach_tp(&mut ebpf, "exit_readv", "syscalls", "sys_exit_readv")?;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:182:
+         }
+     }
+ 
+[31m-    let events_map = ebpf
+(B[m[31m-        .take_map("EVENTS")
+(B[m[31m-        .context("EVENTS map missing")?;
+(B[m[31m-    let drops_map = ebpf
+(B[m[31m-        .take_map("DROPS")
+(B[m[31m-        .context("DROPS map missing")?;
+(B[m[32m+    let events_map = ebpf.take_map("EVENTS").context("EVENTS map missing")?;
+(B[m[32m+    let drops_map = ebpf.take_map("DROPS").context("DROPS map missing")?;
+(B[m     let sock_meta_map = ebpf
+         .take_map("SOCK_META")
+         .context("SOCK_META map missing")?;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:194:
+[31m-    let inflight_map = ebpf
+(B[m[31m-        .take_map("INFLIGHT")
+(B[m[31m-        .context("INFLIGHT map missing")?;
+(B[m[32m+    let inflight_map = ebpf.take_map("INFLIGHT").context("INFLIGHT map missing")?;
+(B[m     let unmapped_map = ebpf
+         .take_map("TLS_UNMAPPED")
+         .context("TLS_UNMAPPED map missing")?;
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:233:
+     let cgroup_index = spawn_cgroup_index_if_configured();
+     let profile_store = Arc::new(Mutex::new(ProfileStore::new(profile_cfg.clone())));
+     let export = Arc::new(ExportHub::spawn(
+[31m-        profile_active
+(B[m[31m-            .then(|| Arc::clone(&profile_store)),
+(B[m[32m+        profile_active.then(|| Arc::clone(&profile_store)),
+(B[m     ));
+     let rates = Arc::new(Mutex::new(Vec::new()));
+     let drop_count = Arc::new(Mutex::new(0u64));
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:629:
+         .label;
+     info!("Phase 7 agent running (h2/gRPC + HTTP/1.1). q quit, t toggle view.");
+     if profile_active {
+[31m-        info!("Phase 12 CPU profiles enabled (join on spans >= {} ms)", profile_cfg.min_latency_ns / 1_000_000);
+(B[m[32m+        info!(
+(B[m[32m+            "Phase 12 CPU profiles enabled (join on spans >= {} ms)",
+(B[m[32m+            profile_cfg.min_latency_ns / 1_000_000
+(B[m[32m+        );
+(B[m     }
+     println!("obsagent ready pid={agent_tgid} src={self_src}");
+     let _ = std::io::Write::flush(&mut std::io::stdout());
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:661:
+     Ok(())
+ }
+ 
+[31m-fn report_llm_call(c: &llm::LlmCall, export: &ExportHub, identity: &Mutex<IdentityResolver>, now: Instant) {
+(B[m[32m+fn report_llm_call(
+(B[m[32m+    c: &llm::LlmCall,
+(B[m[32m+    export: &ExportHub,
+(B[m[32m+    identity: &Mutex<IdentityResolver>,
+(B[m[32m+    now: Instant,
+(B[m[32m+) {
+(B[m     log_llm_call(c);
+     let src = lock_mut(identity).resolve(c.tgid, now).label;
+     export.record_llm(c, &src);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:707:
+     let Some(path) = std::env::var_os("OBSAGENT_POLICY") else {
+         return Ok(None);
+     };
+[31m-    let text = std::fs::read_to_string(&path).with_context(|| format!("OBSAGENT_POLICY: read {path:?}"))?;
+(B[m[31m-    Ok(Some(policy::Policy::parse(&text).map_err(anyhow::Error::msg)?))
+(B[m[32m+    let text = std::fs::read_to_string(&path)
+(B[m[32m+        .with_context(|| format!("OBSAGENT_POLICY: read {path:?}"))?;
+(B[m[32m+    Ok(Some(
+(B[m[32m+        policy::Policy::parse(&text).map_err(anyhow::Error::msg)?,
+(B[m[32m+    ))
+(B[m }
+ 
+ fn run_replay(path: &str) -> anyhow::Result<()> {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:719:
+     let (rows, calls) = replay::replay_full(&records);
+     let mut by: BTreeMap<String, Vec<u64>> = BTreeMap::new();
+     for r in rows {
+[31m-        by.entry(format!("{} {}", r.endpoint.label(), r.status)).or_default().push(r.latency_ns);
+(B[m[32m+        by.entry(format!("{} {}", r.endpoint.label(), r.status))
+(B[m[32m+            .or_default()
+(B[m[32m+            .push(r.latency_ns);
+(B[m     }
+     println!("records={}", records.len());
+     for (k, mut v) in by {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:729:
+     for c in &calls {
+         println!(
+             "llm host={} path={} status={} ttfb_ns={} total_ns={} in={:?} out={:?} complete={}",
+[31m-            c.host, c.path, c.status, c.ttfb_ns, c.total_ns, c.input_tokens, c.output_tokens, c.complete
+(B[m[32m+            c.host,
+(B[m[32m+            c.path,
+(B[m[32m+            c.status,
+(B[m[32m+            c.ttfb_ns,
+(B[m[32m+            c.total_ns,
+(B[m[32m+            c.input_tokens,
+(B[m[32m+            c.output_tokens,
+(B[m[32m+            c.complete
+(B[m         );
+     }
+     Ok(())
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:1579:
+         ],
+     )
+     .header(Row::new(header_cells).style(Style::new().bold()))
+[31m-    .block(Block::default().borders(Borders::ALL).title("tcp endpoints"));
+(B[m[32m+    .block(
+(B[m[32m+        Block::default()
+(B[m[32m+            .borders(Borders::ALL)
+(B[m[32m+            .title("tcp endpoints"),
+(B[m[32m+    );
+(B[m     f.render_widget(table, chunks[1]);
+ 
+     let sparkline = Sparkline::default()
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:1609:
+     .block(Block::default().borders(Borders::ALL).title("status"));
+     f.render_widget(header, chunks[0]);
+ 
+[31m-    let header_cells = ["endpoint", "count", "rate", "p50", "p95", "p99", "4xx%", "5xx%"]
+(B[m[31m-        .into_iter()
+(B[m[31m-        .map(Cell::from);
+(B[m[32m+    let header_cells = [
+(B[m[32m+        "endpoint", "count", "rate", "p50", "p95", "p99", "4xx%", "5xx%",
+(B[m[32m+    ]
+(B[m[32m+    .into_iter()
+(B[m[32m+    .map(Cell::from);
+(B[m     let table_rows = rows.iter().take(32).map(|(k, r)| {
+         Row::new(vec![
+             Cell::from(k.label()),
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/main.rs:1638:
+         ],
+     )
+     .header(Row::new(header_cells).style(Style::new().bold()))
+[31m-    .block(Block::default().borders(Borders::ALL).title("http endpoints"));
+(B[m[32m+    .block(
+(B[m[32m+        Block::default()
+(B[m[32m+            .borders(Borders::ALL)
+(B[m[32m+            .title("http endpoints"),
+(B[m[32m+    );
+(B[m     f.render_widget(table, chunks[1]);
+ 
+     let sparkline = Sparkline::default()
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/metrics_registry.rs:8:
+ 
+ /// Explicit latency bucket upper bounds in milliseconds (Phase 5 Q1).
+ pub const LATENCY_BOUNDS_MS: &[f64] = &[
+[31m-    1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0,
+(B[m[31m-    10000.0,
+(B[m[32m+    1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0,
+(B[m ];
+ 
+ /// Max distinct HTTP series before overflow (Phase 5 Q6).
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/metrics_registry.rs:439:
+         assert!(body.contains("obsagent.sample_n"));
+         assert!(!body.contains("Authorization"));
+         let v: serde_json::Value = serde_json::from_str(&body).expect("otlp json");
+[31m-        let hist = &v["resourceMetrics"][0]["scopeMetrics"][0]["metrics"][0]["histogram"]
+(B[m[31m-            ["dataPoints"][0];
+(B[m[32m+        let hist =
+(B[m[32m+            &v["resourceMetrics"][0]["scopeMetrics"][0]["metrics"][0]["histogram"]["dataPoints"][0];
+(B[m         let count: u64 = hist["count"].as_str().unwrap().parse().unwrap();
+         let buckets: u64 = hist["bucketCounts"]
+             .as_array()
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/peer_cache.rs:25:
+ impl PeerCache {
+     pub fn insert(&mut self, tgid: u32, fd: i32, peer: PeerAddr, now: Instant) {
+         if self.map.len() >= CAP {
+[31m-            self.map
+(B[m[31m-                .retain(|_, e| now.duration_since(e.at) <= TTL);
+(B[m[32m+            self.map.retain(|_, e| now.duration_since(e.at) <= TTL);
+(B[m         }
+         if self.map.len() >= CAP {
+             self.map.clear();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/policy.rs:118:
+ 
+     #[test]
+     fn benign_paths_pass() {
+[31m-        assert!(p()
+(B[m[31m-            .check(Op::Open, "/lib/x86_64-linux-gnu/libc.so.6")
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            p().check(Op::Open, "/lib/x86_64-linux-gnu/libc.so.6")
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         assert!(p().check(Op::Exec, "/usr/bin/git").is_none());
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/profile.rs:92:
+     }
+ 
+     /// Join top [`PROFILE_TOP_FRAMES`] symbols for a completed span (BPF monotonic window).
+[31m-    pub fn join(&mut self, tgid: u32, t_start_ns: u64, t_end_ns: u64) -> Option<[String; PROFILE_TOP_FRAMES]> {
+(B[m[32m+    pub fn join(
+(B[m[32m+        &mut self,
+(B[m[32m+        tgid: u32,
+(B[m[32m+        t_start_ns: u64,
+(B[m[32m+        t_end_ns: u64,
+(B[m[32m+    ) -> Option<[String; PROFILE_TOP_FRAMES]> {
+(B[m         if t_end_ns <= t_start_ns {
+             return None;
+         }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/reassemble.rs:168:
+     fn split_header_becomes_one_event() {
+         let mut r = Reassembler::default();
+         let now = Instant::now();
+[31m-        assert!(r
+(B[m[31m-            .push(&io(IoDir::Write, 3, 10, b"GET /slow HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            r.push(&io(IoDir::Write, 3, 10, b"GET /slow HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let out = r
+[31m-            .push(
+(B[m[31m-                &io(IoDir::Write, 3, 20, b"Host: x\r\n\r\n"),
+(B[m[31m-                now,
+(B[m[31m-            )
+(B[m[32m+            .push(&io(IoDir::Write, 3, 20, b"Host: x\r\n\r\n"), now)
+(B[m             .expect("flush");
+         assert!(out.prefix[..out.prefix_len as usize].starts_with(b"GET /slow"));
+[31m-        assert!(out.prefix[..out.prefix_len as usize].windows(4).any(|w| w == b"\r\n\r\n"));
+(B[m[32m+        assert!(
+(B[m[32m+            out.prefix[..out.prefix_len as usize]
+(B[m[32m+                .windows(4)
+(B[m[32m+                .any(|w| w == b"\r\n\r\n")
+(B[m[32m+        );
+(B[m         assert_eq!(out.ts_ns, 10);
+         assert_eq!(r.bufs.len(), 0);
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/reassemble.rs:189:
+         let now = Instant::now();
+         let out = r
+             .push(
+[31m-                &io(
+(B[m[31m-                    IoDir::Write,
+(B[m[31m-                    3,
+(B[m[31m-                    5,
+(B[m[31m-                    b"GET / HTTP/1.1\r\nHost: x\r\n\r\n",
+(B[m[31m-                ),
+(B[m[32m+                &io(IoDir::Write, 3, 5, b"GET / HTTP/1.1\r\nHost: x\r\n\r\n"),
+(B[m                 now,
+             )
+             .expect("pass");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/reassemble.rs:206:
+     fn dirs_do_not_mix() {
+         let mut r = Reassembler::default();
+         let now = Instant::now();
+[31m-        assert!(r
+(B[m[31m-            .push(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            r.push(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let resp = r
+[31m-            .push(
+(B[m[31m-                &io(IoDir::Read, 3, 2, b"HTTP/1.1 200 OK\r\n\r\n"),
+(B[m[31m-                now,
+(B[m[31m-            )
+(B[m[32m+            .push(&io(IoDir::Read, 3, 2, b"HTTP/1.1 200 OK\r\n\r\n"), now)
+(B[m             .expect("resp complete");
+         assert!(resp.prefix.starts_with(b"HTTP/"));
+         assert_eq!(r.bufs.len(), 1);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/reassemble.rs:235:
+     fn ignores_non_http() {
+         let mut r = Reassembler::default();
+         let now = Instant::now();
+[31m-        assert!(r
+(B[m[31m-            .push(&io(IoDir::Write, 3, 1, b"SSH-2.0-OpenSSH"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            r.push(&io(IoDir::Write, 3, 1, b"SSH-2.0-OpenSSH"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         assert_eq!(r.bufs.len(), 0);
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/reassemble.rs:245:
+     fn response_ts_is_last_chunk() {
+         let mut r = Reassembler::default();
+         let now = Instant::now();
+[31m-        assert!(r
+(B[m[31m-            .push(&io(IoDir::Read, 4, 100, b"HTTP/1.1 200 OK\r\n"), now)
+(B[m[31m-            .is_none());
+(B[m[32m+        assert!(
+(B[m[32m+            r.push(&io(IoDir::Read, 4, 100, b"HTTP/1.1 200 OK\r\n"), now)
+(B[m[32m+                .is_none()
+(B[m[32m+        );
+(B[m         let out = r
+             .push(&io(IoDir::Read, 4, 250, b"Content-Length: 0\r\n\r\n"), now)
+             .expect("resp");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/replay.rs:8:
+ use std::time::{Duration, Instant};
+ 
+ use crate::correlate::TIMEOUT;
+[31m-use crate::decode::{decode_event, DecodedEvent};
+(B[m[31m-use crate::http::{normalize_path, parse_exchange, HttpEndpoint, ParsedExchange};
+(B[m[32m+use crate::decode::{DecodedEvent, decode_event};
+(B[m[32m+use crate::http::{HttpEndpoint, ParsedExchange, normalize_path, parse_exchange};
+(B[m use crate::ingest::IngestState;
+ use crate::llm::LlmCall;
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/replay.rs:61:
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+[31m-    use crate::evlog::{read_all, Writer};
+(B[m[31m-    use obsagent_common::{EventKind, IoDir, SockIoEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN};
+(B[m[32m+    use crate::evlog::{Writer, read_all};
+(B[m[32m+    use obsagent_common::{EventKind, IoDir, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SockIoEvent};
+(B[m 
+     fn rec(kind: EventKind, dir: IoDir, fd: i32, ts_ns: u64, payload: &[u8]) -> Vec<u8> {
+         let mut prefix = [0u8; SOCK_IO_PREFIX_LEN];
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/replay.rs:154:
+         let bytes = include_bytes!("../../tests/fixtures/slow-50ms.evlog");
+         let mut rows = replay(&read_all(&bytes[..]).unwrap());
+         assert_eq!(rows.len(), 15);
+[31m-        assert!(rows
+(B[m[31m-            .iter()
+(B[m[31m-            .all(|r| r.endpoint == HttpEndpoint::http("GET", "/slow") && r.status == 200));
+(B[m[32m+        assert!(
+(B[m[32m+            rows.iter()
+(B[m[32m+                .all(|r| r.endpoint == HttpEndpoint::http("GET", "/slow") && r.status == 200)
+(B[m[32m+        );
+(B[m         rows.sort_by_key(|r| r.latency_ns);
+         let p50_ms = rows[rows.len() / 2].latency_ns as f64 / 1e6;
+         assert!((45.0..=56.0).contains(&p50_ms), "p50={p50_ms}ms");
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/sample.rs:26:
+ ///
+ /// BPF uses `bpf_get_prandom_u32()` as `rnd`. Never `% 0`.
+ pub fn keep_io(n: u32, rnd: u32) -> bool {
+[31m-    if n <= 1 {
+(B[m[31m-        true
+(B[m[31m-    } else {
+(B[m[31m-        rnd % n == 0
+(B[m[31m-    }
+(B[m[32m+    if n <= 1 { true } else { rnd % n == 0 }
+(B[m }
+ 
+ /// Next auto N and quiet-tick counter.
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/stack_decode.rs:1:
+ //! Decode `STACKS` RingBuf records (Phase 12).
+ 
+ use obsagent_common::{
+[31m-    EventKind, StackSampleEvent, STACK_SAMPLE_EVENT_SIZE, STACK_SAMPLE_MAX_FRAMES,
+(B[m[32m+    EventKind, STACK_SAMPLE_EVENT_SIZE, STACK_SAMPLE_MAX_FRAMES, StackSampleEvent,
+(B[m };
+ 
+ pub fn decode_stack_sample(bytes: &[u8]) -> Option<StackSampleEvent> {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/stack_decode.rs:35:
+             _pad1: [0; 3],
+             ips: [0x1000, 0x2000, 0, 0, 0, 0, 0, 0],
+         };
+[31m-        let bytes =
+(B[m[31m-            unsafe { core::slice::from_raw_parts(&ev as *const _ as *const u8, STACK_SAMPLE_EVENT_SIZE) };
+(B[m[32m+        let bytes = unsafe {
+(B[m[32m+            core::slice::from_raw_parts(&ev as *const _ as *const u8, STACK_SAMPLE_EVENT_SIZE)
+(B[m[32m+        };
+(B[m         let got = decode_stack_sample(bytes).unwrap();
+         assert_eq!(got.tgid, 42);
+         assert_eq!(got.frame_count, 2);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/symbolize.rs:29:
+         if let Some(s) = self.cache.get(&(tgid, ip)) {
+             return s.clone();
+         }
+[31m-        let name = self.resolve_one(tgid, ip).unwrap_or_else(|| format!("{ip:#x}"));
+(B[m[32m+        let name = self
+(B[m[32m+            .resolve_one(tgid, ip)
+(B[m[32m+            .unwrap_or_else(|| format!("{ip:#x}"));
+(B[m         let name = truncate_sym(&name);
+         self.cache.insert((tgid, ip), name.clone());
+         name
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/symbolize.rs:52:
+         }
+         let src = Source::Process(Process::new(Pid::from(tgid)));
+         let addr = Addr::from(ip);
+[31m-        let out = self.symbolizer.symbolize(&src, Input::AbsAddr(&[addr])).ok()?;
+(B[m[32m+        let out = self
+(B[m[32m+            .symbolizer
+(B[m[32m+            .symbolize(&src, Input::AbsAddr(&[addr]))
+(B[m[32m+            .ok()?;
+(B[m         match out.into_iter().next()? {
+             Symbolized::Sym(sym) => Some(sym.name.into_owned()),
+             Symbolized::Unknown(_) => None,
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:110:
+         profile_frames: None,
+         llm: Some(LlmAttrs {
+             // shortcut: provider guessed from the path, upgrade when the Host/model is parsed.
+[31m-            provider: if c.path.starts_with("/v1/messages") { "anthropic" } else { "openai" },
+(B[m[32m+            provider: if c.path.starts_with("/v1/messages") {
+(B[m[32m+                "anthropic"
+(B[m[32m+            } else {
+(B[m[32m+                "openai"
+(B[m[32m+            },
+(B[m             ttfb_ns: c.ttfb_ns,
+             input_tokens: c.input_tokens,
+             output_tokens: c.output_tokens,
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:135:
+ }
+ 
+ pub fn span_ids(meta: TraceMeta) -> ([u8; 16], [u8; 8]) {
+[31m-    let a = splitmix64(
+(B[m[31m-        meta.t_start_ns ^ ((meta.tgid as u64) << 32) ^ (meta.fd as u32 as u64),
+(B[m[31m-    );
+(B[m[32m+    let a = splitmix64(meta.t_start_ns ^ ((meta.tgid as u64) << 32) ^ (meta.fd as u32 as u64));
+(B[m     let b = splitmix64(a ^ ((meta.stream_id as u64) << 32) ^ meta.t_start_ns.rotate_left(17));
+     let c = splitmix64(b ^ 0xA5A5_A5A5_A5A5_A5A5);
+     let mut trace = [0u8; 16];
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:239:
+ }
+ 
+ fn span_json(s: &SpanRec) -> String {
+[31m-    let kind = if s.kind_client { KIND_CLIENT } else { KIND_SERVER };
+(B[m[32m+    let kind = if s.kind_client {
+(B[m[32m+        KIND_CLIENT
+(B[m[32m+    } else {
+(B[m[32m+        KIND_SERVER
+(B[m[32m+    };
+(B[m     let status = span_otel_status(&s.protocol, s.status_code);
+     let mut attrs = vec![
+         kv_str("src", &s.src),
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:270:
+             attrs.push(kv_int("gen_ai.usage.output_tokens", n as i64));
+         }
+         attrs.push(kv_int("obsagent.llm.ttfb_ns", l.ttfb_ns as i64));
+[31m-        attrs.push(kv_str("obsagent.llm.complete", if l.complete { "true" } else { "false" }));
+(B[m[32m+        attrs.push(kv_str(
+(B[m[32m+            "obsagent.llm.complete",
+(B[m[32m+            if l.complete { "true" } else { "false" },
+(B[m[32m+        ));
+(B[m     }
+     let events = profile_events_json(s);
+     format!(
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:536:
+         let get = |k: &str| a.iter().find(|x| x["key"] == k).map(|x| x["value"].clone());
+         assert_eq!(get("gen_ai.usage.input_tokens").unwrap()["intValue"], "12");
+         assert_eq!(get("gen_ai.usage.output_tokens").unwrap()["intValue"], "34");
+[31m-        assert_eq!(get("gen_ai.provider.name").unwrap()["stringValue"], "anthropic");
+(B[m[31m-        assert_eq!(get("obsagent.llm.ttfb_ns").unwrap()["intValue"], "400000000");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            get("gen_ai.provider.name").unwrap()["stringValue"],
+(B[m[32m+            "anthropic"
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            get("obsagent.llm.ttfb_ns").unwrap()["intValue"],
+(B[m[32m+            "400000000"
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:620:
+     fn ids_are_deterministic() {
+         let m = meta(42);
+         assert_eq!(span_ids(m), span_ids(m));
+[31m-        let other = TraceMeta {
+(B[m[31m-            stream_id: 1,
+(B[m[31m-            ..m
+(B[m[31m-        };
+(B[m[32m+        let other = TraceMeta { stream_id: 1, ..m };
+(B[m         assert_ne!(span_ids(m).0, span_ids(other).0);
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:751:
+ 
+     #[test]
+     fn traces_json_groups_resource_by_src() {
+[31m-        let a = build_span(meta(1), "frontend", "api", "GET", "/a", "http", 200, 1, None, None, None);
+(B[m[31m-        let b = build_span(meta(2), "api", "db", "GET", "/b", "http", 200, 1, None, None, None);
+(B[m[32m+        let a = build_span(
+(B[m[32m+            meta(1),
+(B[m[32m+            "frontend",
+(B[m[32m+            "api",
+(B[m[32m+            "GET",
+(B[m[32m+            "/a",
+(B[m[32m+            "http",
+(B[m[32m+            200,
+(B[m[32m+            1,
+(B[m[32m+            None,
+(B[m[32m+            None,
+(B[m[32m+            None,
+(B[m[32m+        );
+(B[m[32m+        let b = build_span(
+(B[m[32m+            meta(2),
+(B[m[32m+            "api",
+(B[m[32m+            "db",
+(B[m[32m+            "GET",
+(B[m[32m+            "/b",
+(B[m[32m+            "http",
+(B[m[32m+            200,
+(B[m[32m+            1,
+(B[m[32m+            None,
+(B[m[32m+            None,
+(B[m[32m+            None,
+(B[m[32m+        );
+(B[m         let body = to_otlp_traces_json(&[a, b]);
+         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+         let rs = v["resourceSpans"].as_array().unwrap();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/agent/src/trace_export.rs:759:
+         assert_eq!(rs.len(), 2);
+         let names: Vec<&str> = rs
+             .iter()
+[31m-            .map(|r| r["resource"]["attributes"][0]["value"]["stringValue"].as_str().unwrap())
+(B[m[32m+            .map(|r| {
+(B[m[32m+                r["resource"]["attributes"][0]["value"]["stringValue"]
+(B[m[32m+                    .as_str()
+(B[m[32m+                    .unwrap()
+(B[m[32m+            })
+(B[m             .collect();
+         assert_eq!(names, vec!["frontend", "api"]);
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/common/src/lib.rs:357:
+             Some(m) => match m.io_sampled_keep() {
+                 Some(keep) => SockMetaKeep::Decided(keep),
+                 None => SockMetaKeep::Undecided,
+[31m-            }
+(B[m[32m+            },
+(B[m         }
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/common/src/lib.rs:621:
+     fn tls_io_is_sock_io_twin() {
+         assert_eq!(TLS_IO_EVENT_SIZE, SOCK_IO_EVENT_SIZE);
+         assert_eq!(TLS_IO_EVENT_SIZE, 296);
+[31m-        assert_eq!(core::mem::size_of::<TlsIoEvent>(), core::mem::size_of::<SockIoEvent>());
+(B[m[32m+        assert_eq!(
+(B[m[32m+            core::mem::size_of::<TlsIoEvent>(),
+(B[m[32m+            core::mem::size_of::<SockIoEvent>()
+(B[m[32m+        );
+(B[m         assert_eq!(core::mem::align_of::<TlsIoEvent>(), 8);
+     }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/common/src/lib.rs:666:
+         assert!(m.has_addr());
+         assert_eq!(m.io_sampled_keep(), Some(false));
+         assert_eq!(
+[31m-            SockMeta::FLAG_HAS_ADDR
+(B[m[31m-                | SockMeta::FLAG_SAMPLE_DECIDED
+(B[m[31m-                | SockMeta::FLAG_KEEP_IO,
+(B[m[32m+            SockMeta::FLAG_HAS_ADDR | SockMeta::FLAG_SAMPLE_DECIDED | SockMeta::FLAG_KEEP_IO,
+(B[m             0b111
+         );
+         assert_eq!(DENIED_TGID_ENTRIES, PENDING_MAP_ENTRIES);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:1:
+ #![no_std]
+ #![no_main]
+ 
+[32m+use aya_ebpf::bindings::BPF_F_USER_STACK;
+(B[m[32m+use aya_ebpf::helpers::bpf_get_stack;
+(B[m use aya_ebpf::{
+     EbpfContext,
+     helpers::{
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:11:
+     maps::{Array, HashMap, PerCpuArray, RingBuf},
+     programs::{PerfEventContext, ProbeContext, RetProbeContext, TracePointContext},
+ };
+[31m-use aya_ebpf::bindings::BPF_F_USER_STACK;
+(B[m[31m-use aya_ebpf::helpers::bpf_get_stack;
+(B[m use aya_log_ebpf::info;
+ use obsagent_common::{
+[31m-    AF_INET, AF_INET6, EVENTS_RINGBUF_BYTES, EventKind, FILE_OP_EXEC, FILE_OP_OPEN, FileOpEvent,
+(B[m[31m-    IO_BUF_LEN_UNBOUNDED, IoDir,
+(B[m[31m-    PENDING_MAP_ENTRIES, PendingEnter, PendingIo, PendingTls, SOCK_IO_PREFIX_LEN, SockIoEvent,
+(B[m[31m-    SockIoTimesEvent, SockLatencyEvent, SockMeta, SockMetaKeep, StackSampleEvent,
+(B[m[31m-    STACKS_RINGBUF_BYTES, STACK_SAMPLE_MAX_FRAMES, TlsHandshakeEvent,
+(B[m[31m-    DENIED_TGID_ENTRIES, ALLOWED_TGID_ENTRIES, http_magic, io_copy_len,
+(B[m[32m+    AF_INET, AF_INET6, ALLOWED_TGID_ENTRIES, DENIED_TGID_ENTRIES, EVENTS_RINGBUF_BYTES, EventKind,
+(B[m[32m+    FILE_OP_EXEC, FILE_OP_OPEN, FileOpEvent, IO_BUF_LEN_UNBOUNDED, IoDir, PENDING_MAP_ENTRIES,
+(B[m[32m+    PendingEnter, PendingIo, PendingTls, SOCK_IO_PREFIX_LEN, STACK_SAMPLE_MAX_FRAMES,
+(B[m[32m+    STACKS_RINGBUF_BYTES, SockIoEvent, SockIoTimesEvent, SockLatencyEvent, SockMeta, SockMetaKeep,
+(B[m[32m+    StackSampleEvent, TlsHandshakeEvent, http_magic, io_copy_len,
+(B[m };
+ 
+ // Tracepoint field offsets from this kernel's format files (WSL2 6.6).
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:58:
+ 
+ /// Phase 3 Q1: SSL* → fd (from SSL_set_fd / rfd / wfd).
+ #[map]
+[31m-static SSL_FD: HashMap<u64, i32> =
+(B[m[31m-    HashMap::<u64, i32>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m[32m+static SSL_FD: HashMap<u64, i32> = HashMap::<u64, i32>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m 
+ /// Reverse of `SSL_FD` for close/`SSL_free` cleanup. Key = (tgid, fd) → ssl*.
+ #[map]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:66:
+[31m-static FD_SSL: HashMap<u64, u64> =
+(B[m[31m-    HashMap::<u64, u64>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m[32m+static FD_SSL: HashMap<u64, u64> = HashMap::<u64, u64>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m 
+ /// Phase 3 Q8: fds known to be TLS — skip Phase 2 sock I/O. Key = (tgid, fd).
+ #[map]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:71:
+[31m-static TLS_FDS: HashMap<u64, u8> =
+(B[m[31m-    HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m[32m+static TLS_FDS: HashMap<u64, u8> = HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m 
+ /// HTTP-magic emit sets this; continuation prefixes skip magic. Cleared on
+ /// close and by userspace after a header half-flush.
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:76:
+ #[map]
+[31m-static INFLIGHT: HashMap<u64, u8> =
+(B[m[31m-    HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m[32m+static INFLIGHT: HashMap<u64, u8> = HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+(B[m 
+ #[map]
+ static EVENTS: RingBuf = RingBuf::with_byte_size(EVENTS_RINGBUF_BYTES, 0);
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:96:
+ 
+ /// Processes that must never be captured (deny-list mode). Presence = skip.
+ #[map]
+[31m-static DENIED_TGID: HashMap<u32, u8> =
+(B[m[31m-    HashMap::<u32, u8>::with_max_entries(DENIED_TGID_ENTRIES, 0);
+(B[m[32m+static DENIED_TGID: HashMap<u32, u8> = HashMap::<u32, u8>::with_max_entries(DENIED_TGID_ENTRIES, 0);
+(B[m 
+ /// Exclusive allow-list mode: capture only if present. Used when ALLOW_ONLY[0] != 0.
+ #[map]
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:748:
+         (pending.daddr_be, pending.dport_be, meta)
+     } else if pending.sockaddr_ptr != 0 && ret >= 0 {
+         match read_sockaddr(pending.sockaddr_ptr) {
+[31m-            Ok(meta) => (
+(B[m[31m-                meta.v4_addr().unwrap_or(0),
+(B[m[31m-                meta.dport_be,
+(B[m[31m-                meta,
+(B[m[31m-            ),
+(B[m[32m+            Ok(meta) => (meta.v4_addr().unwrap_or(0), meta.dport_be, meta),
+(B[m             Err(_) => (0, 0, SockMeta::with_peer_v4(0, 0)),
+         }
+     } else {
+Diff in /mnt/c/projects/eBPF-Observability-Agent/ebpf/src/main.rs:1085:
+         dir: dir as u8,
+         _pad: [0; 7],
+     };
+[31m-    PENDING_TLS_EX.insert(&tid(), &pending, 0).map_err(|_| 1u32)?;
+(B[m[32m+    PENDING_TLS_EX
+(B[m[32m+        .insert(&tid(), &pending, 0)
+(B[m[32m+        .map_err(|_| 1u32)?;
+(B[m     Ok(())
+ }
+ 
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/grpc-slow/src/probe.rs:94:
+ 
+ fn once(port: u16, delay_ms: u64) -> Result<(), String> {
+     let mut stream = TcpStream::connect(("127.0.0.1", port)).map_err(|e| e.to_string())?;
+[31m-    stream
+(B[m[31m-        .set_read_timeout(Some(Duration::from_secs(5)))
+(B[m[31m-        .ok();
+(B[m[32m+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
+(B[m     let auth = format!("127.0.0.1:{port}");
+     let path = b"/slow.Slow/Sleep";
+     let mut open = PREFACE.to_vec();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:11:
+ fn once(host: &str, port: u16, path: &str) -> Result<(), String> {
+     let addr = format!("{host}:{port}");
+     let mut stream = TcpStream::connect(&addr).map_err(|e| e.to_string())?;
+[32m+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
+(B[m[32m+    let req = format!("GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n");
+(B[m     stream
+[31m-        .set_read_timeout(Some(Duration::from_secs(5)))
+(B[m[31m-        .ok();
+(B[m[31m-    let req = format!(
+(B[m[31m-        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n"
+(B[m[31m-    );
+(B[m[31m-    stream
+(B[m         .write_all(req.as_bytes())
+         .map_err(|e| e.to_string())?;
+     let mut buf = Vec::new();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:24:
+[31m-    stream
+(B[m[31m-        .read_to_end(&mut buf)
+(B[m[31m-        .map_err(|e| e.to_string())?;
+(B[m[32m+    stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+(B[m     if !buf.windows(7).any(|w| w == b"HTTP/1.") {
+[31m-        return Err(format!("bad response for {path}: {:?}", &buf[..buf.len().min(80)]));
+(B[m[32m+        return Err(format!(
+(B[m[32m+            "bad response for {path}: {:?}",
+(B[m[32m+            &buf[..buf.len().min(80)]
+(B[m[32m+        ));
+(B[m     }
+     Ok(())
+ }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:34:
+ fn split_header(host: &str, port: u16, path: &str) -> Result<(), String> {
+     let addr = format!("{host}:{port}");
+     let mut stream = TcpStream::connect(&addr).map_err(|e| e.to_string())?;
+[31m-    stream
+(B[m[31m-        .set_read_timeout(Some(Duration::from_secs(5)))
+(B[m[31m-        .ok();
+(B[m[32m+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
+(B[m     let line1 = format!("GET {path} HTTP/1.1\r\n");
+     let line2 = format!("Host: {host}:{port}\r\nConnection: close\r\n\r\n");
+     let fd = stream.as_raw_fd();
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:43:
+[31m-    let n1 = unsafe {
+(B[m[31m-        libc::write(
+(B[m[31m-            fd,
+(B[m[31m-            line1.as_ptr() as *const libc::c_void,
+(B[m[31m-            line1.len(),
+(B[m[31m-        )
+(B[m[31m-    };
+(B[m[32m+    let n1 = unsafe { libc::write(fd, line1.as_ptr() as *const libc::c_void, line1.len()) };
+(B[m     if n1 < 0 {
+         return Err("write1 failed".into());
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:53:
+     thread::sleep(Duration::from_millis(50));
+[31m-    let n2 = unsafe {
+(B[m[31m-        libc::write(
+(B[m[31m-            fd,
+(B[m[31m-            line2.as_ptr() as *const libc::c_void,
+(B[m[31m-            line2.len(),
+(B[m[31m-        )
+(B[m[31m-    };
+(B[m[32m+    let n2 = unsafe { libc::write(fd, line2.as_ptr() as *const libc::c_void, line2.len()) };
+(B[m     if n2 < 0 {
+         return Err("write2 failed".into());
+     }
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/http-probe/src/main.rs:64:
+     let mut buf = Vec::new();
+[31m-    stream
+(B[m[31m-        .read_to_end(&mut buf)
+(B[m[31m-        .map_err(|e| e.to_string())?;
+(B[m[32m+    stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+(B[m     if !buf.windows(7).any(|w| w == b"HTTP/1.") {
+         return Err(format!(
+             "bad split-header response: {:?}",
+Diff in /mnt/c/projects/eBPF-Observability-Agent/testdata/latency-server/src/main.rs:51:
+         )
+         .route(
+             "/users/{id}",
+[31m-            get(|Path(id): Path<String>| async move {
+(B[m[31m-                (StatusCode::OK, format!("user {id}"))
+(B[m[31m-            }),
+(B[m[32m+            get(|Path(id): Path<String>| async move { (StatusCode::OK, format!("user {id}")) }),
+(B[m         )
+[31m-        .route(
+(B[m[31m-            "/err",
+(B[m[31m-            get(|| async { StatusCode::INTERNAL_SERVER_ERROR }),
+(B[m[31m-        );
+(B[m[32m+        .route("/err", get(|| async { StatusCode::INTERNAL_SERVER_ERROR }));
+(B[m 
+     let addr = SocketAddr::from(([127, 0, 0, 1], port));
+     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind");

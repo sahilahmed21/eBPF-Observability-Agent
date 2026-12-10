@@ -1,0 +1,238 @@
+warning: obsagent@0.1.0:    Compiling obsagent-common v0.1.0 (/mnt/c/projects/eBPF-Observability-Agent/common)
+warning: obsagent@0.1.0:    Compiling obsagent-ebpf v0.1.0 (/mnt/c/projects/eBPF-Observability-Agent/ebpf)
+warning: obsagent@0.1.0: warning: linker stderr: unable to open LLVM shared lib /home/sahil/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/libLLVM-22-rust-1.99.0-nightly.so: dlopen failed
+warning: obsagent@0.1.0:   |
+warning: obsagent@0.1.0:   = note: `#[warn(linker_messages)]` on by default
+warning: obsagent@0.1.0: 
+warning: obsagent@0.1.0: 
+warning: obsagent@0.1.0:     Finished `release` profile [optimized] target(s) in 3.69s
+warning: method `registry` is never used
+   --> agent/src/export.rs:165:12
+    |
+ 42 | impl ExportHub {
+    | -------------- method in this implementation
+...
+165 |     pub fn registry(&self) -> Arc<Mutex<MetricsRegistry>> {
+    |            ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `cum_errors` is never read
+  --> agent/src/service_map.rs:64:9
+   |
+57 | pub struct EdgeRow {
+   |            ------- field in this struct
+...
+64 |     pub cum_errors: u64,
+   |         ^^^^^^^^^^
+   |
+   = note: `EdgeRow` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `evict_tgid` is never used
+  --> agent/src/symbolize.rs:45:12
+   |
+17 | impl StackSymbolizer {
+   | -------------------- method in this implementation
+...
+45 |     pub fn evict_tgid(&mut self, tgid: u32) {
+   |            ^^^^^^^^^^
+
+warning: `obsagent` (bin "obsagent" test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.73s
+     Running unittests src/main.rs (/home/sahil/.cache/obsagent-target/debug/deps/obsagent-145f39977e28c225)
+
+running 191 tests
+test agg::tests::counts_errors_on_negative_ret ... ok
+test agg::tests::endpoint_label_includes_direction ... ok
+test agg::tests::aggregates_by_endpoint_and_direction ... ok
+test agg::tests::percentiles_reflect_distribution ... ok
+test agg::tests::rolling_window_drops_old_samples ... ok
+test correlate::tests::client_only_ignores_server_read_then_write ... ok
+test correlate::tests::client_only_write_then_read_emits ... ok
+test correlate::tests::client_write_then_read_emits_latency ... ok
+test correlate::tests::rejects_non_response_second_half ... ok
+test correlate::tests::same_direction_restarts ... ok
+test correlate::tests::server_read_then_write_emits_latency ... ok
+test correlate::tests::rejects_response_as_first_half ... ok
+test correlate::tests::timeout_evicts_pending ... ok
+test decode::tests::caps_oversize_prefix_len ... ok
+test decode::tests::decodes_latency_connect ... ok
+test cgroup_index::tests::scan_maps_pod_slice_and_scope_inodes ... ok
+test decode::tests::decodes_sock_io ... ok
+test decode::tests::decodes_sock_io_times ... ok
+test decode::tests::decodes_tls_handshake ... ok
+test decode::tests::decodes_tls_io ... ok
+test decode::tests::rejects_short_and_unknown ... ok
+test decode::tests::zeros_bytes_past_prefix_len ... ok
+test dual_plane::tests::evict_drops_fd_ring ... ok
+test dual_plane::tests::fallback_when_only_read_after_content ... ok
+test dual_plane::tests::handshake_p50_nonzero ... ok
+test dual_plane::tests::join_counts_follow_timeout_window ... ok
+test dual_plane::tests::join_hit_rate_excludes_fallback ... ok
+test dual_plane::tests::later_writes_do_not_evict_request_half ... ok
+test dual_plane::tests::miss_when_no_sock_times ... ok
+test dual_plane::tests::outside_window_is_miss ... ok
+test dual_plane::tests::preceding_write_and_read_hits ... ok
+test dual_plane::tests::sequential_exchanges_keep_distinct_halves ... ok
+test dual_plane::tests::server_role_uses_read_then_write ... ok
+test dual_plane::tests::ticket_after_ssl_read_does_not_steal ... ok
+test dual_plane::tests::ticket_read_inside_end_window_is_selected ... ok
+test dual_plane::tests::wire_above_content_plus_slack_is_miss ... ok
+test evlog::tests::rejects_bad_magic ... ok
+test evlog::tests::roundtrip_preserves_records ... ok
+test evlog::tests::secrets_never_reach_the_log ... ok
+test export::tests::bpf_sample_n_gauge_is_independent_of_trace_sample ... ok
+test export::tests::full_queue_counts_dropped ... ok
+test export::tests::normalize_appends_metrics_path ... ok
+test export::tests::normalize_appends_traces_path ... ok
+test export::tests::not_sampled_skips_queue ... ok
+test export::tests::profile_join_attaches_frames_to_exported_span ... ok
+test export::tests::profile_join_runs_when_trace_not_sampled ... ok
+test export::tests::profile_join_runs_without_otlp_export ... ok
+test export::tests::queue_full_does_not_consume_handshake ... ok
+test export::tests::record_updates_registry_without_endpoint ... ok
+test export::tests::sampled_exchange_enqueues_span ... ok
+test filter::tests::allow_list_is_exclusive ... ok
+test filter::tests::allowed_tgids_from_fake_proc_allow_only ... ok
+test filter::tests::classify_ingest_self_without_matching_tgid ... ok
+test filter::tests::collect_self_ids_includes_process_id ... ok
+test filter::tests::denied_tgids_from_fake_proc ... ok
+test filter::tests::dockerd_denied_with_k8s_defaults ... ok
+test filter::tests::empty_allow_set_is_not_exclusive ... ok
+test filter::tests::extra_deny ... ok
+test filter::tests::k8s_zero_is_off ... ok
+test filter::tests::obsagent_comm_always_denied ... ok
+test filter::tests::otlp_export_routes_are_post_v1 ... ok
+test filter::tests::parse_comma ... ok
+test filter::tests::self_tgid_is_identity ... ok
+test filter::tests::tgid_map_delta_remove_then_insert ... ok
+test filter::tests::thread_group_leader_requires_matching_tgid ... ok
+test h2::conn::tests::capture_slices_preface_then_headers_pair ... ok
+test h2::conn::tests::client_only_skips_server_read_request ... ok
+test h2::conn::tests::evict_closed_drops_stale_hpack ... ok
+test h2::conn::tests::goaway_unmarks ... ok
+test h2::conn::tests::preface_resets_hpack_on_fd_reuse ... ok
+test h2::conn::tests::probe_shaped_write_pairs_status ... ok
+test h2::conn::tests::rst_drops_pending ... ok
+test h2::conn::tests::skip_16kib_data_then_status_still_pairs ... ok
+test h2::conn::tests::timeout_unmarks ... ok
+test h2::conn::tests::two_streams_no_mispair ... ok
+test h2::conn::tests::unpaired_status_is_counted ... ok
+test h2::frame::tests::headers_stream_zero_is_not_detect ... ok
+test h2::frame::tests::parses_empty_settings ... ok
+test h2::frame::tests::parses_headers_stream_1 ... ok
+test h2::frame::tests::preface_detect ... ok
+test h2::frame::tests::rejects_truncated_header ... ok
+test h2::frame::tests::settings_looks_like_h2_get_does_not ... ok
+test h2::frame::tests::zeros_are_not_h2 ... ok
+test h2::hpack::tests::huffman_bad_padding_is_error ... ok
+test h2::hpack::tests::huffman_eos_in_string_is_error ... ok
+test h2::hpack::tests::huffman_literal_www_dot ... ok
+test h2::hpack::tests::indexed_post_and_literal_path ... ok
+test h2::hpack::tests::indexed_status_200 ... ok
+test h2::hpack::tests::rfc7541_c4_authority_huffman ... ok
+test h2::hpack::tests::second_request_uses_dynamic_index ... ok
+test h2::hpack::tests::table_size_over_default_fails_closed ... ok
+test h2::hpack::tests::table_size_zero_drops_dynamic ... ok
+test http::tests::grpc_label_includes_protocol ... ok
+test http::tests::normalize_numeric_segments ... ok
+test http::tests::parses_get_200 ... ok
+test http::tests::redacts_authorization ... ok
+test http::tests::truncated_request_still_partial_ok ... ok
+test http_agg::tests::aggregates_by_endpoint_and_status_classes ... ok
+test http_agg::tests::wire_p50_is_per_endpoint ... ok
+test identity::tests::cmdline_basename_when_comm_empty ... ok
+test identity::tests::comm_falls_back_to_cmdline ... ok
+test identity::tests::comm_reads_only_comm_file ... ok
+test identity::tests::empty_cgroup_is_empty_ids ... ok
+test identity::tests::host_proc_ignored_unless_self_comm_exists ... ok
+test identity::tests::parses_cri_containerd_cgroup_v2 ... ok
+test identity::tests::parses_docker_scope ... ok
+test identity::tests::parses_guaranteed_slice ... ok
+test identity::tests::parses_k3s_cgroupfs_pod_uid ... ok
+test identity::tests::resolver_uses_proc_fixture ... ok
+test ingest::tests::http1_request_response_yields_exchange_and_inflight_clears ... ok
+test ingest::tests::llm_sse_stream_keeps_inflight_until_stop_then_reports_call ... ok
+test ingest::tests::non_http_bytes_are_ignored ... ok
+test ingest::tests::split_request_headers_join_before_correlation ... ok
+test k8s_index::tests::absorb_pages_joins_continue_chunks ... ok
+test k8s_index::tests::continue_token_on_empty_page ... ok
+test k8s_index::tests::empty_items_is_ok_empty ... ok
+test k8s_index::tests::host_network_ip_skipped_uid_kept ... ok
+test k8s_index::tests::invalid_json_is_err_not_empty_ok ... ok
+test k8s_index::tests::invalid_pods_json_merge_is_err ... ok
+test k8s_index::tests::invalid_services_json_keeps_cluster_ips ... ok
+test k8s_index::tests::lookup_pod_ip_then_cluster_ip_pod_wins_collision ... ok
+test k8s_index::tests::merge_keeps_previous_cluster_ips_when_services_list_fails ... ok
+test k8s_index::tests::merge_pods_fail_returns_none ... ok
+test k8s_index::tests::parse_service_list_cluster_ip_is_service_name ... ok
+test k8s_index::tests::parses_pod_ips_array_v4_skips_v6 ... ok
+test k8s_index::tests::parses_pod_list ... ok
+test k8s_index::tests::skips_non_v4_cluster_ip ... ok
+test k8s_index::tests::succeeded_and_deleting_ips_skipped ... ok
+test llm::tests::last_cumulative_delta_wins ... ok
+test llm::tests::missing_usage_is_none_not_zero ... ok
+test llm::tests::next_request_on_same_fd_ends_stream_incomplete ... ok
+test llm::tests::non_sse_or_non_llm_path_is_not_a_stream ... ok
+test llm::tests::openai_done_marker_and_usage_names ... ok
+test llm::tests::sse_stream_yields_ttfb_total_and_usage ... ok
+test llm::tests::stale_stream_is_reported_incomplete ... ok
+test metrics_registry::tests::records_into_correct_bucket ... ok
+test metrics_registry::tests::status_class_mapping ... ok
+test metrics_registry::tests::wire_histogram_carries_route_labels ... ok
+test peer_cache::tests::returns_cached_peer_within_ttl ... ok
+test metrics_registry::tests::overflow_uses_other_series ... ok
+test policy::tests::bad_rules_are_errors_not_ignored ... ok
+test policy::tests::benign_paths_pass ... ok
+test policy::tests::exec_matches_basename_only ... ok
+test policy::tests::open_under_denied_prefix_is_a_violation ... ok
+test policy::tests::prefix_respects_component_boundary ... ok
+test profile::tests::join_skips_short_spans ... ok
+test profile::tests::join_uses_bpf_window_not_wall_clock ... ok
+test profile::tests::top_frames_by_count ... ok
+test reassemble::tests::complete_first_chunk_passthrough ... ok
+test reassemble::tests::dirs_do_not_mix ... ok
+test reassemble::tests::ignores_non_http ... ok
+test reassemble::tests::response_ts_is_last_chunk ... ok
+test reassemble::tests::split_header_becomes_one_event ... ok
+test reassemble::tests::timeout_evicts ... ok
+test replay::tests::garbage_and_non_io_records_are_skipped ... ok
+test replay::tests::golden_real_slow_50ms_capture_replays_to_live_result ... ok
+test replay::tests::replays_recorded_exchange_with_exact_latency ... ok
+test replay::tests::tls_events_pair_client_write_then_read ... ok
+test replay::tests::twenty_replays_are_identical ... ok
+test replay::tests::virtual_clock_applies_the_60s_timeout ... ok
+test sample::tests::auto_doubles_on_drops_and_caps ... ok
+test sample::tests::auto_halves_after_30_quiet_ticks ... ok
+test sample::tests::drops_reset_quiet ... ok
+test sample::tests::env_pin_rejects_zero ... ok
+test sample::tests::keep_all_when_n_leq_1 ... ok
+test sample::tests::keep_io_n10_is_exact_tenth_on_sequential_rnd ... ok
+test sample::tests::many_fds_n10_keep_about_one_tenth ... ok
+test replay::tests::recovery_equals_exchanges_whose_both_halves_survive_record_loss ... ok
+test service_map::tests::format_loopback_http ... ok
+test service_map::tests::format_v6_loopback ... ok
+test service_map::tests::records_edge_and_p50 ... ok
+test stack_decode::tests::roundtrip_layout ... ok
+test symbolize::tests::truncate_long_symbol ... ok
+test trace_export::tests::five_xx_is_error_status ... ok
+test trace_export::tests::grafana_queries_pinned_scrape_names ... ok
+test service_map::tests::overflow_bucket ... ok
+test trace_export::tests::grpc_nonzero_status_is_error ... ok
+test trace_export::tests::grpc_uses_rpc_status_and_strips_query ... ok
+test trace_export::tests::handshake_consumed_once_if_preceding ... ok
+test trace_export::tests::handshake_ttl_evicts ... ok
+test trace_export::tests::ids_are_deterministic ... ok
+test trace_export::tests::llm_span_carries_gen_ai_attributes ... ok
+test trace_export::tests::llm_span_is_placed_by_event_time_not_report_time ... ok
+test trace_export::tests::queue_drops_incoming_when_full ... ok
+test trace_export::tests::llm_span_omits_unknown_tokens ... ok
+test trace_export::tests::sample_n1_always_n10_not_all ... ok
+test trace_export::tests::server_role_is_server_kind ... ok
+test trace_export::tests::span_json_includes_profile_event ... ok
+test trace_export::tests::traces_json_parses_and_duration_matches ... ok
+test trace_export::tests::traces_json_groups_resource_by_src ... ok
+test replay::tests::random_bytes_never_panic_the_pipeline ... ok
+
+test result: ok. 191 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.78s
+

@@ -1,0 +1,848 @@
+warning: could not load dep-graph from `/home/sahil/.cache/obsagent-target/debug/incremental/build_script_build-14qnb8psb47r3/s-ho16ug5p0z-1ulmvxu-working/dep-graph.bin`: memory map must have a non-zero length
+
+warning: `obsagent-ebpf` (build script) generated 1 warning
+warning: this `if` statement can be collapsed
+   --> common/src/lib.rs:368:9
+    |
+368 | /         if let Some(old) = old {
+369 | |             if old.io_sampled_keep().is_some() {
+370 | |                 out.flags = (out.flags & Self::FLAG_HAS_ADDR)
+371 | |                     | (old.flags & (Self::FLAG_SAMPLE_DECIDED | Self::FLAG_KEEP_IO));
+372 | |             }
+373 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+368 ~         if let Some(old) = old
+369 ~             && old.io_sampled_keep().is_some() {
+370 |                 out.flags = (out.flags & Self::FLAG_HAS_ADDR)
+371 |                     | (old.flags & (Self::FLAG_SAMPLE_DECIDED | Self::FLAG_KEEP_IO));
+372 ~             }
+    |
+
+warning: `obsagent-common` (lib) generated 1 warning (run `cargo clippy --fix --lib -p obsagent-common -- ` to apply 1 suggestion)
+warning: could not load dep-graph from `/home/sahil/.cache/obsagent-target/debug/incremental/obsagent_ebpf-0cn36f6orr1in/s-ho16uhs8f7-04vz5pz-working/dep-graph.bin`: memory map must have a non-zero length
+
+warning: `obsagent-ebpf` (lib) generated 1 warning
+warning: could not load dep-graph from `/home/sahil/.cache/obsagent-target/debug/incremental/build_script_build-3tgdx3l9xcsad/s-ho16uhtyb4-092b4w9-working/dep-graph.bin`: memory map must have a non-zero length
+
+warning: `obsagent` (build script) generated 1 warning
+warning: obsagent@0.1.0:    Compiling proc-macro2 v1.0.107
+warning: obsagent@0.1.0:    Compiling unicode-ident v1.0.24
+warning: obsagent@0.1.0:    Compiling quote v1.0.47
+warning: obsagent@0.1.0:    Compiling serde_core v1.0.229
+warning: obsagent@0.1.0:    Compiling zmij v1.0.23
+warning: obsagent@0.1.0:    Compiling serde_json v1.0.151
+warning: obsagent@0.1.0:    Compiling serde v1.0.229
+warning: obsagent@0.1.0:    Compiling camino v1.2.5
+warning: obsagent@0.1.0:    Compiling thiserror v2.0.19
+warning: obsagent@0.1.0:    Compiling libc v0.2.189
+warning: obsagent@0.1.0:    Compiling compiler_builtins v0.1.160 (/home/sahil/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+warning: obsagent@0.1.0:    Compiling memchr v2.8.3
+warning: obsagent@0.1.0:    Compiling anyhow v1.0.104
+warning: obsagent@0.1.0:    Compiling itoa v1.0.18
+warning: obsagent@0.1.0:    Compiling rustversion v1.0.23
+warning: obsagent@0.1.0:    Compiling core v0.0.0 (/home/sahil/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+warning: obsagent@0.1.0:    Compiling version_check v0.9.5
+warning: obsagent@0.1.0:    Compiling rustix v0.38.44
+warning: obsagent@0.1.0:    Compiling linux-raw-sys v0.4.15
+warning: obsagent@0.1.0:    Compiling bitflags v2.13.1
+warning: obsagent@0.1.0:    Compiling either v1.17.0
+warning: obsagent@0.1.0:    Compiling home v0.5.12
+warning: obsagent@0.1.0:    Compiling proc-macro2-diagnostics v0.10.1
+warning: obsagent@0.1.0:    Compiling syn v3.0.3
+warning: obsagent@0.1.0:    Compiling syn v2.0.119
+warning: obsagent@0.1.0:    Compiling which v8.0.5
+warning: obsagent@0.1.0:    Compiling which v6.0.3
+warning: obsagent@0.1.0:    Compiling semver v1.0.28
+warning: obsagent@0.1.0:    Compiling cargo-platform v0.3.3
+warning: obsagent@0.1.0:    Compiling obsagent-ebpf v0.1.0 (/mnt/c/projects/eBPF-Observability-Agent/ebpf)
+warning: obsagent@0.1.0:    Compiling thiserror-impl v2.0.19
+warning: obsagent@0.1.0:    Compiling serde_derive v1.0.229
+warning: obsagent@0.1.0:    Compiling rustc_version v0.4.1
+warning: obsagent@0.1.0:    Compiling num_enum_derive v0.7.6
+warning: obsagent@0.1.0:    Compiling aya-ebpf-macros v0.2.0
+warning: obsagent@0.1.0:    Compiling num_enum v0.7.6
+warning: obsagent@0.1.0:    Compiling aya-log-common v0.2.0
+warning: obsagent@0.1.0:    Compiling aya-log-parser v0.2.0
+warning: obsagent@0.1.0:    Compiling cargo_metadata v0.23.1
+warning: obsagent@0.1.0:    Compiling aya-log-ebpf-macros v0.2.0
+warning: obsagent@0.1.0:    Compiling aya-build v0.2.0
+warning: obsagent@0.1.0:    Compiling aya-ebpf-cty v0.3.0
+warning: obsagent@0.1.0:    Compiling aya-ebpf-bindings v0.2.0
+warning: obsagent@0.1.0:    Compiling aya-ebpf v0.2.1
+warning: obsagent@0.1.0:    Compiling obsagent-common v0.1.0 (/mnt/c/projects/eBPF-Observability-Agent/common)
+warning: obsagent@0.1.0:    Compiling aya-log-ebpf v0.2.0
+warning: obsagent@0.1.0: warning: linker stderr: unable to open LLVM shared lib /home/sahil/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/libLLVM-22-rust-1.99.0-nightly.so: dlopen failed
+warning: obsagent@0.1.0:   |
+warning: obsagent@0.1.0:   = note: `#[warn(linker_messages)]` on by default
+warning: obsagent@0.1.0: 
+warning: obsagent@0.1.0: 
+warning: obsagent@0.1.0:     Finished `release` profile [optimized] target(s) in 19.86s
+warning: `obsagent-common` (lib) generated 1 warning (1 duplicate)
+warning: unused import: `Duration`
+ --> agent/src/reassemble.rs:8:17
+  |
+8 | use std::time::{Duration, Instant};
+  |                 ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `is_empty` is never used
+  --> agent/src/cgroup_index.rs:37:12
+   |
+25 | impl CgroupPodIndex {
+   | ------------------- method in this implementation
+...
+37 |     pub fn is_empty(&self) -> bool {
+   |            ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `from_v4` is never used
+  --> agent/src/correlate.rs:48:12
+   |
+47 | impl PeerAddr {
+   | ------------- associated function in this implementation
+48 |     pub fn from_v4(daddr_be: u32, dport_be: u16) -> Self {
+   |            ^^^^^^^
+
+warning: method `registry` is never used
+   --> agent/src/export.rs:165:12
+    |
+ 42 | impl ExportHub {
+    | -------------- method in this implementation
+...
+165 |     pub fn registry(&self) -> Arc<Mutex<MetricsRegistry>> {
+    |            ^^^^^^^^
+
+warning: function `merge_lists` is never used
+   --> agent/src/k8s_index.rs:248:8
+    |
+248 | pub fn merge_lists(
+    |        ^^^^^^^^^^^
+
+warning: function `parse_pod_list_json` is never used
+   --> agent/src/k8s_index.rs:435:8
+    |
+435 | pub fn parse_pod_list_json(body: &str) -> anyhow::Result<PodIndex> {
+    |        ^^^^^^^^^^^^^^^^^^^
+
+warning: function `parse_service_cluster_ips` is never used
+   --> agent/src/k8s_index.rs:440:8
+    |
+440 | pub fn parse_service_cluster_ips(body: &str) -> anyhow::Result<HashMap<u32, (String, String)>> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `series_len` and `overflow_count` are never used
+   --> agent/src/metrics_registry.rs:173:12
+    |
+121 | impl MetricsRegistry {
+    | -------------------- methods in this implementation
+...
+173 |     pub fn series_len(&self) -> usize {
+    |            ^^^^^^^^^^
+...
+177 |     pub fn overflow_count(&self) -> u64 {
+    |            ^^^^^^^^^^^^^^
+
+warning: associated function `frames_contain` is never used
+   --> agent/src/profile.rs:132:12
+    |
+ 60 | impl ProfileStore {
+    | ----------------- associated function in this implementation
+...
+132 |     pub fn frames_contain<'a>(frames: &'a [String; PROFILE_TOP_FRAMES], needle: &str) -> bool {
+    |            ^^^^^^^^^^^^^^
+
+warning: function `keep_io` is never used
+  --> agent/src/sample.rs:28:8
+   |
+28 | pub fn keep_io(n: u32, rnd: u32) -> bool {
+   |        ^^^^^^^
+
+warning: fields `p50_ns` and `cum_errors` are never read
+  --> agent/src/service_map.rs:60:9
+   |
+57 | pub struct EdgeRow {
+   |            ------- fields in this struct
+...
+60 |     pub p50_ns: u64,
+   |         ^^^^^^
+...
+64 |     pub cum_errors: u64,
+   |         ^^^^^^^^^^
+   |
+   = note: `EdgeRow` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `overflow_count` is never used
+   --> agent/src/service_map.rs:133:12
+    |
+ 82 | impl ServiceMap {
+    | --------------- method in this implementation
+...
+133 |     pub fn overflow_count(&self) -> u64 {
+    |            ^^^^^^^^^^^^^^
+
+warning: function `format_ip_port` is never used
+   --> agent/src/service_map.rs:188:8
+    |
+188 | pub fn format_ip_port(daddr_be: u32, dport_be: u16) -> String {
+    |        ^^^^^^^^^^^^^^
+
+warning: method `evict_tgid` is never used
+  --> agent/src/symbolize.rs:45:12
+   |
+17 | impl StackSymbolizer {
+   | -------------------- method in this implementation
+...
+45 |     pub fn evict_tgid(&mut self, tgid: u32) {
+   |            ^^^^^^^^^^
+
+warning: consider using `sort_by_key`
+   --> agent/src/agg.rs:150:9
+    |
+150 |         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_sort_by
+    = note: `#[warn(clippy::unnecessary_sort_by)]` on by default
+help: try
+    |
+150 -         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+150 +         out.sort_by_key(|a| std::cmp::Reverse(a.1.count));
+    |
+
+warning: this `if` statement can be collapsed
+  --> agent/src/cgroup_index.rs:55:5
+   |
+55 | /     if let Some(uid) = extract_pod_uid(&path_str) {
+56 | |         if let Ok(meta) = fs::metadata(dir) {
+57 | |             out.insert(meta.ino(), uid);
+58 | |         }
+59 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+   = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+   |
+55 ~     if let Some(uid) = extract_pod_uid(&path_str)
+56 ~         && let Ok(meta) = fs::metadata(dir) {
+57 |             out.insert(meta.ino(), uid);
+58 ~         }
+   |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/dual_plane.rs:136:9
+    |
+136 | /         if let (Some(s), Some(e)) = (start_ts, end_ts) {
+137 | |             if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Hit, now) {
+138 | |                 return Some(j);
+139 | |             }
+140 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+136 ~         if let (Some(s), Some(e)) = (start_ts, end_ts)
+137 ~             && let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Hit, now) {
+138 |                 return Some(j);
+139 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/dual_plane.rs:149:9
+    |
+149 | /         if let (Some(s), Some(e)) = (start_ts, end_fb) {
+150 | |             if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now)
+151 | |             {
+152 | |                 return Some(j);
+153 | |             }
+154 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+149 ~         if let (Some(s), Some(e)) = (start_ts, end_fb)
+150 ~             && let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now)
+151 |             {
+152 |                 return Some(j);
+153 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/export.rs:116:21
+    |
+116 | /                     if let Some(url) = traces_url.as_ref() {
+117 | |                         if !batch.is_empty() {
+118 | |                             let n = batch.len() as u64;
+119 | |                             let body = to_otlp_traces_json(&batch);
+...   |
+131 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+116 ~                     if let Some(url) = traces_url.as_ref()
+117 ~                         && !batch.is_empty() {
+118 |                             let n = batch.len() as u64;
+...
+129 |                             .await;
+130 ~                         }
+    |
+
+warning: this function has too many arguments (11/7)
+   --> agent/src/export.rs:218:5
+    |
+218 | /     pub fn record_exchange(
+219 | |         &self,
+220 | |         src: &str,
+221 | |         dst: &DstId,
+...   |
+229 | |         now: Instant,
+230 | |     ) {
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> agent/src/export.rs:285:13
+    |
+285 | /             if handshake_ns.is_some() {
+286 | |                 if let Ok(mut h) = self.handshake.lock() {
+287 | |                     h.consume(meta.tgid, meta.fd);
+288 | |                 }
+289 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+285 ~             if handshake_ns.is_some()
+286 ~                 && let Ok(mut h) = self.handshake.lock() {
+287 |                     h.consume(meta.tgid, meta.fd);
+288 ~                 }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/export.rs:400:5
+    |
+400 | /     if let Ok(ep) = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT") {
+401 | |         if !ep.is_empty() {
+402 | |             return Some(normalize_metrics_url(&ep));
+403 | |         }
+404 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+400 ~     if let Ok(ep) = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT")
+401 ~         && !ep.is_empty() {
+402 |             return Some(normalize_metrics_url(&ep));
+403 ~         }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/export.rs:412:5
+    |
+412 | /     if let Ok(ep) = std::env::var("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") {
+413 | |         if !ep.is_empty() {
+414 | |             return Some(normalize_traces_url(&ep));
+415 | |         }
+416 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+412 ~     if let Ok(ep) = std::env::var("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
+413 ~         && !ep.is_empty() {
+414 |             return Some(normalize_traces_url(&ep));
+415 ~         }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/filter.rs:246:13
+    |
+246 | /             if let Some(rest) = line.strip_prefix("Tgid:") {
+247 | |                 if let Ok(n) = rest.trim().parse::<u32>() {
+248 | |                     ids.insert(n);
+249 | |                 }
+250 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+246 ~             if let Some(rest) = line.strip_prefix("Tgid:")
+247 ~                 && let Ok(n) = rest.trim().parse::<u32>() {
+248 |                     ids.insert(n);
+249 ~                 }
+    |
+
+warning: the following explicit lifetimes could be elided: 'a
+  --> agent/src/h2/frame.rs:96:25
+   |
+96 | pub fn headers_fragment<'a>(flags: u8, payload: &'a [u8]) -> Option<&'a [u8]> {
+   |                         ^^                       ^^                  ^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_lifetimes
+   = note: `#[warn(clippy::needless_lifetimes)]` on by default
+help: elide the lifetimes
+   |
+96 - pub fn headers_fragment<'a>(flags: u8, payload: &'a [u8]) -> Option<&'a [u8]> {
+96 + pub fn headers_fragment(flags: u8, payload: &[u8]) -> Option<&[u8]> {
+   |
+
+warning: consider using `sort_by_key`
+  --> agent/src/http_agg.rs:67:9
+   |
+67 |         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_sort_by
+help: try
+   |
+67 -         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+67 +         out.sort_by_key(|a| std::cmp::Reverse(a.1.count));
+   |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/identity.rs:97:9
+    |
+ 97 | /         if let Some(e) = self.cache.get(&tgid) {
+ 98 | |             if now.duration_since(e.at) <= CACHE_TTL {
+ 99 | |                 return e.id.clone();
+100 | |             }
+101 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+ 97 ~         if let Some(e) = self.cache.get(&tgid)
+ 98 ~             && now.duration_since(e.at) <= CACHE_TTL {
+ 99 |                 return e.id.clone();
+100 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/identity.rs:121:9
+    |
+121 | /         if let Some((c, at)) = self.comm_cache.get(&tgid) {
+122 | |             if now.duration_since(*at) <= CACHE_TTL {
+123 | |                 return c.clone();
+124 | |             }
+125 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+121 ~         if let Some((c, at)) = self.comm_cache.get(&tgid)
+122 ~             && now.duration_since(*at) <= CACHE_TTL {
+123 |                 return c.clone();
+124 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/identity.rs:196:9
+    |
+196 | /         if out.pod_uid.is_none() {
+197 | |             if let Some(uid) = extract_pod_uid(path) {
+198 | |                 out.pod_uid = Some(uid);
+199 | |             }
+200 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+196 ~         if out.pod_uid.is_none()
+197 ~             && let Some(uid) = extract_pod_uid(path) {
+198 |                 out.pod_uid = Some(uid);
+199 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/identity.rs:201:9
+    |
+201 | /         if out.container_id.is_none() {
+202 | |             if let Some(cid) = extract_container_id(path) {
+203 | |                 out.container_id = Some(cid);
+204 | |             }
+205 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+201 ~         if out.container_id.is_none()
+202 ~             && let Some(cid) = extract_container_id(path) {
+203 |                 out.container_id = Some(cid);
+204 ~             }
+    |
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> agent/src/k8s_index.rs:403:6
+    |
+403 | ) -> anyhow::Result<(HashMap<u32, (String, String)>, Option<String>)> {
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+    = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: the following explicit lifetimes could be elided: 'a
+   --> agent/src/profile.rs:132:27
+    |
+132 |     pub fn frames_contain<'a>(frames: &'a [String; PROFILE_TOP_FRAMES], needle: &str) -> bool {
+    |                           ^^           ^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_lifetimes
+help: elide the lifetimes
+    |
+132 -     pub fn frames_contain<'a>(frames: &'a [String; PROFILE_TOP_FRAMES], needle: &str) -> bool {
+132 +     pub fn frames_contain(frames: &[String; PROFILE_TOP_FRAMES], needle: &str) -> bool {
+    |
+
+warning: manual implementation of `.is_multiple_of()`
+  --> agent/src/sample.rs:32:9
+   |
+32 |         rnd % n == 0
+   |         ^^^^^^^^^^^^ help: replace with: `rnd.is_multiple_of(n)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+   = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: consider using `sort_by_key`
+   --> agent/src/service_map.rs:129:9
+    |
+129 |         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_sort_by
+help: try
+    |
+129 -         out.sort_by(|a, b| b.1.count.cmp(&a.1.count));
+129 +         out.sort_by_key(|a| std::cmp::Reverse(a.1.count));
+    |
+
+warning: manual implementation of `.is_multiple_of()`
+   --> agent/src/trace_export.rs:134:5
+    |
+134 |     mix64(meta.tgid, meta.fd, meta.stream_id, meta.t_start_ns) % n == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `mix64(meta.tgid, meta.fd, meta.stream_id, meta.t_start_ns).is_multiple_of(n)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+warning: this function has too many arguments (11/7)
+   --> agent/src/trace_export.rs:176:1
+    |
+176 | / pub fn build_span(
+177 | |     meta: TraceMeta,
+178 | |     src: &str,
+179 | |     dst: &str,
+...   |
+187 | |     profile_frames: Option<[String; 5]>,
+188 | | ) -> SpanRec {
+    | |____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this `impl` can be derived
+   --> agent/src/trace_export.rs:415:1
+    |
+415 | / impl Default for HandshakeIndex {
+416 | |     fn default() -> Self {
+417 | |         Self {
+418 | |             by_fd: HashMap::new(),
+...   |
+421 | | }
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#derivable_impls
+    = note: `#[warn(clippy::derivable_impls)]` on by default
+help: replace the manual implementation with a derive attribute
+    |
+411 + #[derive(Default)]
+412 | pub struct HandshakeIndex {
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:397:25
+    |
+397 | /                         if let DecodedEvent::Latency(ev) = &decoded {
+398 | |                             if calib != 0 && u16::from_be(ev.dport_be) == calib {
+399 | |                                 let mut g = lock_mut(&bpf_ids_rb);
+400 | |                                 g.insert(ev.tgid);
+...   |
+403 | |                         }
+    | |_________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+397 ~                         if let DecodedEvent::Latency(ev) = &decoded
+398 ~                             && calib != 0 && u16::from_be(ev.dport_be) == calib {
+399 |                                 let mut g = lock_mut(&bpf_ids_rb);
+400 |                                 g.insert(ev.tgid);
+401 |                                 g.insert(ev.pid);
+402 ~                             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:536:21
+    |
+536 | /                     if let Some(w) = recorder.as_mut() {
+537 | |                         if let Err(e) = w.flush() {
+538 | |                             warn!("event log flush failed, recording stopped: {e}");
+539 | |                             recorder = None;
+540 | |                         }
+541 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+536 ~                     if let Some(w) = recorder.as_mut()
+537 ~                         && let Err(e) = w.flush() {
+538 |                             warn!("event log flush failed, recording stopped: {e}");
+539 |                             recorder = None;
+540 ~                         }
+    |
+
+warning: the borrowed expression implements the required traits
+   --> agent/src/main.rs:608:44
+    |
+608 | ...                   d.evict_closed(&still_open);
+    |                                      ^^^^^^^^^^^ help: change this to: `still_open`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_borrows_for_generic_args
+    = note: `#[warn(clippy::needless_borrows_for_generic_args)]` on by default
+
+warning: the borrowed expression implements the required traits
+   --> agent/src/main.rs:609:60
+    |
+609 | ...                   export_rb.evict_handshake(now, &still_open);
+    |                                                      ^^^^^^^^^^^ help: change this to: `still_open`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_borrows_for_generic_args
+
+warning: this function has too many arguments (12/7)
+   --> agent/src/main.rs:738:1
+    |
+738 | / fn handle_exchange(
+739 | |     mut ex: Exchange,
+740 | |     now: Instant,
+741 | |     from_tls: bool,
+...   |
+750 | |     export: &ExportHub,
+751 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:758:5
+    |
+758 | /     if from_tls {
+759 | |         if let Some(j) = lock_mut(dual).join(
+760 | |             ex.tgid,
+761 | |             ex.fd,
+...   |
+769 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+758 ~     if from_tls
+759 ~         && let Some(j) = lock_mut(dual).join(
+760 |             ex.tgid,
+...
+767 |             parsed.wire_ns = Some(j.wire_ns);
+768 ~         }
+    |
+
+warning: this function has too many arguments (10/7)
+   --> agent/src/main.rs:791:1
+    |
+791 | / fn handle_h2_exchange(
+792 | |     x: H2Exchange,
+793 | |     now: Instant,
+794 | |     sock_meta: &Mutex<AyaHashMap<MapData, u64, SockMeta>>,
+...   |
+801 | |     export: &ExportHub,
+802 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this function has too many arguments (17/7)
+   --> agent/src/main.rs:842:1
+    |
+842 | / fn publish_parsed(
+843 | |     tgid: u32,
+844 | |     fd: i32,
+845 | |     stream_id: u32,
+...   |
+859 | |     export: &ExportHub,
+860 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:872:9
+    |
+872 | /         if src.pod_uid.is_none() {
+873 | |             if let Some(uid) = lock_mut(cgroups).lookup(cgroup_id) {
+874 | |                 src.pod_uid = Some(uid.to_string());
+875 | |             }
+876 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+872 ~         if src.pod_uid.is_none()
+873 ~             && let Some(uid) = lock_mut(cgroups).lookup(cgroup_id) {
+874 |                 src.pod_uid = Some(uid.to_string());
+875 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:877:9
+    |
+877 | /         if let Some(uid) = src.pod_uid.as_deref() {
+878 | |             if let Some((ns, name)) = idx.lookup_uid(uid) {
+879 | |                 src.label = format!("{ns}/{name}");
+880 | |             }
+881 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+877 ~         if let Some(uid) = src.pod_uid.as_deref()
+878 ~             && let Some((ns, name)) = idx.lookup_uid(uid) {
+879 |                 src.label = format!("{ns}/{name}");
+880 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> agent/src/main.rs:939:5
+    |
+939 | /     if let Some(daddr) = p.v4_addr() {
+940 | |         if let Some((ns, name)) = idx.lookup_ip(daddr) {
+941 | |             return DstId::Pod {
+942 | |                 namespace: ns,
+...   |
+946 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+939 ~     if let Some(daddr) = p.v4_addr()
+940 ~         && let Some((ns, name)) = idx.lookup_ip(daddr) {
+941 |             return DstId::Pod {
+...
+944 |             };
+945 ~         }
+    |
+
+warning: this `if` statement can be collapsed
+    --> agent/src/main.rs:1123:9
+     |
+1123 | /         if have_free {
+1124 | |             if let Err(e) = attach_uprobe(ebpf, "enter_ssl_free", "SSL_free", path) {
+1125 | |                 debug!("optional SSL_free in {path}: {e:#}");
+1126 | |             }
+1127 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1123 ~         if have_free
+1124 ~             && let Err(e) = attach_uprobe(ebpf, "enter_ssl_free", "SSL_free", path) {
+1125 |                 debug!("optional SSL_free in {path}: {e:#}");
+1126 ~             }
+     |
+
+warning: this function has too many arguments (10/7)
+    --> agent/src/main.rs:1241:1
+     |
+1241 | / fn sweep_capture_maps(
+1242 | |     agent_tgid: u32,
+1243 | |     filter: &CommFilter,
+1244 | |     identity: &Mutex<IdentityResolver>,
+...    |
+1251 | |     published_allow: &Mutex<HashSet<u32>>,
+1252 | | ) {
+     | |_^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this function has too many arguments (21/7)
+    --> agent/src/main.rs:1283:1
+     |
+1283 | / fn ingest_http_io(
+1284 | |     ev: SockIoEvent,
+1285 | |     from_tls: bool,
+1286 | |     client_only: bool,
+...    |
+1304 | |     export: &ExportHub,
+1305 | | ) {
+     | |_^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this function has too many arguments (14/7)
+    --> agent/src/main.rs:1365:1
+     |
+1365 | / async fn run_headless(
+1366 | |     tcp_agg: Arc<Mutex<Aggregator>>,
+1367 | |     http_agg: Arc<Mutex<HttpAggregator>>,
+1368 | |     service_map: Arc<Mutex<ServiceMap>>,
+...    |
+1379 | |     profile_store: Arc<Mutex<ProfileStore>>,
+1380 | | ) -> anyhow::Result<()> {
+     | |_______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: this `if` statement can be collapsed
+    --> agent/src/main.rs:1498:17
+     |
+1498 | /                 if event::poll(Duration::from_millis(0))? {
+1499 | |                     if let Event::Key(key) = event::read()? {
+1500 | |                         if key.code == KeyCode::Char('q')
+1501 | |                             || (key.code == KeyCode::Char('c')
+...    |
+1513 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1498 ~                 if event::poll(Duration::from_millis(0))?
+1499 ~                     && let Event::Key(key) = event::read()? {
+1500 |                         if key.code == KeyCode::Char('q')
+ ...
+1511 |                         }
+1512 ~                     }
+     |
+
+warning: `obsagent` (bin "obsagent") generated 53 warnings (run `cargo clippy --fix --bin "obsagent" -p obsagent -- ` to apply 28 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.98s

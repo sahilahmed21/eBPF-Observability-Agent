@@ -1,0 +1,35 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.06s
+     Running unittests src/lib.rs (/home/sahil/.cache/obsagent-target/debug/deps/obsagent_common-8053a40b84b560ad)
+
+running 22 tests
+test tests::event_kind_byte_discriminates_ringbuf_payload ... ok
+test tests::constants_match_q8 ... ok
+test tests::event_kind_roundtrip ... ok
+test tests::io_copy_len_vectored_uses_iov_not_ret ... ok
+test tests::http_magic_requires_method_space ... ok
+test tests::io_dir_roundtrip ... ok
+test tests::file_op_event_layout ... ok
+test tests::pending_enter_layout ... ok
+test tests::pending_io_layout ... ok
+test tests::pending_tls_layout ... ok
+test tests::sock_io_296_with_cgroup_id ... ok
+test tests::sock_io_event_layout ... ok
+test tests::sock_io_prefix_is_256 ... ok
+test tests::sock_io_times_is_32_bytes ... ok
+test tests::sock_latency_event_is_48_bytes ... ok
+test tests::sock_latency_event_unchanged_at_48_bytes ... ok
+test tests::sock_meta_layout ... ok
+test tests::sock_meta_sample_flags_do_not_clear_addr ... ok
+test tests::sock_meta_v6_loopback ... ok
+test tests::stack_sample_event_layout ... ok
+test tests::tls_handshake_is_48_bytes ... ok
+test tests::tls_io_is_sock_io_twin ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+   Doc-tests obsagent_common
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
