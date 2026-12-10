@@ -1,0 +1,4 @@
+truth=30 observed=30
+worst relative error: ttfb=1.70% total=0.81%
+PASS: observer within tolerance, tokens exact
+exit=0

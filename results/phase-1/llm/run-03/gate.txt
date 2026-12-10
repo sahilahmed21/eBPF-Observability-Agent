@@ -1,0 +1,3 @@
+truth=30 observed=15
+FAIL: observed 15 calls, expected 30
+exit=1

@@ -1,0 +1,5 @@
+truth=30 observed=30
+  ttfb: truth=334.8ms observed=315.1ms
+worst relative error: ttfb=5.89% total=1.12%
+FAIL: 1 mismatches
+exit=1

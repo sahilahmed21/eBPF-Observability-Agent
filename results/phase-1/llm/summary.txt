@@ -1,0 +1,6 @@
+runs=10 pass^K=4/10 calls=300 missed=77 drops_per_run=[0, 115, 189, 84, 233, 287, 0, 0, 0, 0]
+error stats below use only the 5 runs with every call observed; token_mismatches=0
+per-run worst TTFB error %: median=1.96 max=5.89 all=[3.5, 1.96, 5.89, 1.7, 0.56]
+per-run worst total error %: median=0.81 max=1.12 all=[0.7, 0.96, 1.12, 0.81, 0.26]
+pooled per-call ttfb error % (n=150): p50=0.350 p90=0.657 p99=3.495 max=5.894; abs ms p50=1.064 max=19.733; signed mean ms (observer minus client)=-1.506
+pooled per-call total error % (n=150): p50=0.127 p90=0.222 p99=0.959 max=1.120; abs ms p50=0.752 max=7.310; signed mean ms (observer minus client)=-0.994
