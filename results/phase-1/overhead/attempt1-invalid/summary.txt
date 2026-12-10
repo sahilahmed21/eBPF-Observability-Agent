@@ -1,0 +1,4 @@
+A-rep1: agent_cpu_pct=33.9 bpf_agent_pct=0.0 bpf_all_pct=20.6 bpf_agent_calls_s=0.0 http_rate=267.5 http_success_pct=100.0 drops=0 sample_n=1 otlp_ok=0 otlp_drop=0 load_ok=0
+B-rep1: agent_cpu_pct=47.5 bpf_agent_pct=0.0 bpf_all_pct=30.6 bpf_agent_calls_s=0.0 http_rate=203.1 http_success_pct=100.0 grpc_rate=199.7 drops=0 sample_n=1 otlp_ok=0 otlp_drop=0 load_ok=0
+
+excluded (failed or load target missed): ['A-rep1', 'B-rep1']
