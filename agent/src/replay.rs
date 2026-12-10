@@ -8,8 +8,8 @@
 use std::time::{Duration, Instant};
 
 use crate::correlate::TIMEOUT;
-use crate::decode::{decode_event, DecodedEvent};
-use crate::http::{normalize_path, parse_exchange, HttpEndpoint, ParsedExchange};
+use crate::decode::{DecodedEvent, decode_event};
+use crate::http::{HttpEndpoint, ParsedExchange, normalize_path, parse_exchange};
 use crate::ingest::IngestState;
 use crate::llm::LlmCall;
 
@@ -61,8 +61,8 @@ pub fn replay_full(records: &[Vec<u8>]) -> (Vec<ParsedExchange>, Vec<LlmCall>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::evlog::{read_all, Writer};
-    use obsagent_common::{EventKind, IoDir, SockIoEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN};
+    use crate::evlog::{Writer, read_all};
+    use obsagent_common::{EventKind, IoDir, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SockIoEvent};
 
     fn rec(kind: EventKind, dir: IoDir, fd: i32, ts_ns: u64, payload: &[u8]) -> Vec<u8> {
         let mut prefix = [0u8; SOCK_IO_PREFIX_LEN];
@@ -154,9 +154,10 @@ mod tests {
         let bytes = include_bytes!("../../tests/fixtures/slow-50ms.evlog");
         let mut rows = replay(&read_all(&bytes[..]).unwrap());
         assert_eq!(rows.len(), 15);
-        assert!(rows
-            .iter()
-            .all(|r| r.endpoint == HttpEndpoint::http("GET", "/slow") && r.status == 200));
+        assert!(
+            rows.iter()
+                .all(|r| r.endpoint == HttpEndpoint::http("GET", "/slow") && r.status == 200)
+        );
         rows.sort_by_key(|r| r.latency_ns);
         let p50_ms = rows[rows.len() / 2].latency_ns as f64 / 1e6;
         assert!((45.0..=56.0).contains(&p50_ms), "p50={p50_ms}ms");

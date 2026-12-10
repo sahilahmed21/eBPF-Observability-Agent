@@ -68,11 +68,7 @@ impl Default for IdentityResolver {
 /// Use `/host/proc` only when this process is visible there (hostPID DaemonSet).
 /// An empty leftover `/host/proc` on a laptop must not hide `/proc/<pid>/comm`.
 fn choose_proc_root(host_proc: &Path, self_pid: u32, fallback: &Path) -> PathBuf {
-    if host_proc
-        .join(self_pid.to_string())
-        .join("comm")
-        .is_file()
-    {
+    if host_proc.join(self_pid.to_string()).join("comm").is_file() {
         host_proc.to_path_buf()
     } else {
         fallback.to_path_buf()
@@ -101,7 +97,8 @@ impl IdentityResolver {
         }
         let id = self.resolve_uncached(tgid);
         if self.cache.len() >= CACHE_CAP {
-            self.cache.retain(|_, e| now.duration_since(e.at) <= CACHE_TTL);
+            self.cache
+                .retain(|_, e| now.duration_since(e.at) <= CACHE_TTL);
         }
         if self.cache.len() >= CACHE_CAP {
             self.cache.clear();
@@ -365,10 +362,8 @@ mod tests {
 
     #[test]
     fn host_proc_ignored_unless_self_comm_exists() {
-        let missing = std::env::temp_dir().join(format!(
-            "obsagent-host-missing-{}",
-            std::process::id()
-        ));
+        let missing =
+            std::env::temp_dir().join(format!("obsagent-host-missing-{}", std::process::id()));
         let _ = fs::remove_dir_all(&missing);
         fs::create_dir_all(&missing).unwrap();
         let fb = Path::new("/proc");
@@ -411,7 +406,10 @@ mod tests {
         let mut r = IdentityResolver::new(&dir);
         let id = r.resolve(42, Instant::now());
         assert_eq!(id.comm, "demo");
-        assert_eq!(id.pod_uid.as_deref(), Some("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"));
+        assert_eq!(
+            id.pod_uid.as_deref(),
+            Some("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+        );
         assert!(id.label.starts_with("pod:aaaaaaaa"));
         let _ = fs::remove_dir_all(&dir);
     }

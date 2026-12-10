@@ -29,7 +29,9 @@ impl StackSymbolizer {
         if let Some(s) = self.cache.get(&(tgid, ip)) {
             return s.clone();
         }
-        let name = self.resolve_one(tgid, ip).unwrap_or_else(|| format!("{ip:#x}"));
+        let name = self
+            .resolve_one(tgid, ip)
+            .unwrap_or_else(|| format!("{ip:#x}"));
         let name = truncate_sym(&name);
         self.cache.insert((tgid, ip), name.clone());
         name
@@ -52,7 +54,10 @@ impl StackSymbolizer {
         }
         let src = Source::Process(Process::new(Pid::from(tgid)));
         let addr = Addr::from(ip);
-        let out = self.symbolizer.symbolize(&src, Input::AbsAddr(&[addr])).ok()?;
+        let out = self
+            .symbolizer
+            .symbolize(&src, Input::AbsAddr(&[addr]))
+            .ok()?;
         match out.into_iter().next()? {
             Symbolized::Sym(sym) => Some(sym.name.into_owned()),
             Symbolized::Unknown(_) => None,

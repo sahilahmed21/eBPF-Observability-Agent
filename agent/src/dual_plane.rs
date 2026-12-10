@@ -147,8 +147,7 @@ impl DualPlane {
             t_end_ns.saturating_add(w),
         );
         if let (Some(s), Some(e)) = (start_ts, end_fb) {
-            if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now)
-            {
+            if let Some(j) = self.accept_wire(s, e, t_start_ns, t_end_ns, JoinKind::Fallback, now) {
                 return Some(j);
             }
         }
@@ -229,11 +228,7 @@ impl DualPlane {
     pub fn join_hit_rate(&self, now: Instant) -> f64 {
         let w = self.window(now);
         let n = w.total();
-        if n == 0 {
-            0.0
-        } else {
-            w.hit as f64 / n as f64
-        }
+        if n == 0 { 0.0 } else { w.hit as f64 / n as f64 }
     }
 
     pub fn handshake_p50_ns(&self) -> Option<u64> {

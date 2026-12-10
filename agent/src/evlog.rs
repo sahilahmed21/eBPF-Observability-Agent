@@ -7,7 +7,7 @@
 
 use std::io::{self, Read, Write};
 
-use obsagent_common::{EventKind, SockIoEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN};
+use obsagent_common::{EventKind, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SockIoEvent};
 
 use crate::http::redact_headers;
 

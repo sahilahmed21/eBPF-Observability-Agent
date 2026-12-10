@@ -36,34 +36,34 @@ use std::os::unix::fs::MetadataExt;
 use agg::Aggregator;
 use anyhow::Context as _;
 use aya::maps::{Array, HashMap as AyaHashMap, MapData, RingBuf};
-use aya::programs::uprobe::UProbeScope;
 use aya::programs::perf_event::{
     PerfEvent, PerfEventConfig, PerfEventScope, SamplePolicy, SoftwareEvent,
 };
+use aya::programs::uprobe::UProbeScope;
 use aya::programs::{KProbe, TracePoint, UProbe};
 use aya::util::online_cpus;
-use cgroup_index::{spawn_cgroup_index_if_configured, CgroupPodIndex};
+use cgroup_index::{CgroupPodIndex, spawn_cgroup_index_if_configured};
 use correlate::{Correlator, Exchange, PeerAddr};
 use decode::{DecodedEvent, decode_event};
 use dual_plane::DualPlane;
 use export::ExportHub;
 use filter::{
-    allowed_tgids_from_proc, classify_ingest, collect_self_ids, denied_tgids_from_proc,
-    is_otlp_export_route, tgid_map_delta, CommFilter, IngestSkip,
+    CommFilter, IngestSkip, allowed_tgids_from_proc, classify_ingest, collect_self_ids,
+    denied_tgids_from_proc, is_otlp_export_route, tgid_map_delta,
 };
 use h2::{H2Exchange, H2Registry};
-use http::{normalize_path, parse_exchange, HttpEndpoint, ParsedExchange};
+use http::{HttpEndpoint, ParsedExchange, normalize_path, parse_exchange};
 use http_agg::HttpAggregator;
 use identity::IdentityResolver;
-use k8s_index::{spawn_pod_index_if_configured, PodIndex};
+use k8s_index::{PodIndex, spawn_pod_index_if_configured};
 use llm::LlmTracker;
 use obsagent_common::{IoDir, SockIoEvent, SockMeta};
 use peer_cache::PeerCache;
 use profile::{ProfileConfig, ProfileStore};
 use reassemble::Reassembler;
+use service_map::{DstId, MapRecord, ServiceMap, format_peer};
 use stack_decode::decode_stack_sample;
 use symbolize::StackSymbolizer;
-use service_map::{format_peer, DstId, MapRecord, ServiceMap};
 use trace_export::TraceMeta;
 #[rustfmt::skip]
 use log::{debug, info, warn};
@@ -90,7 +90,9 @@ async fn main() -> anyhow::Result<()> {
 
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(String::as_str) == Some("replay") {
-        let path = args.get(2).context("usage: obsagent replay <events.evlog>")?;
+        let path = args
+            .get(2)
+            .context("usage: obsagent replay <events.evlog>")?;
         return run_replay(path);
     }
     let mut recorder = open_recorder()?;
@@ -114,8 +116,7 @@ async fn main() -> anyhow::Result<()> {
             warn!("failed to initialize eBPF logger: {e}");
         }
         Ok(logger) => {
-            let mut logger =
-                AsyncFd::with_interest(logger, tokio::io::Interest::READABLE)?;
+            let mut logger = AsyncFd::with_interest(logger, tokio::io::Interest::READABLE)?;
             tokio::task::spawn(async move {
                 loop {
                     let mut guard = logger.readable_mut().await.unwrap();
@@ -144,7 +145,9 @@ async fn main() -> anyhow::Result<()> {
     if std::env::var("OBSAGENT_FILEOPS").is_ok_and(|v| !v.is_empty() && v != "0") {
         attach_tp(&mut ebpf, "enter_openat", "syscalls", "sys_enter_openat")?;
         attach_tp(&mut ebpf, "enter_execve", "syscalls", "sys_enter_execve")?;
-        warn!("OBSAGENT_FILEOPS: openat/execve probes attached (high event rate; scope with OBSAGENT_COMM_ALLOW)");
+        warn!(
+            "OBSAGENT_FILEOPS: openat/execve probes attached (high event rate; scope with OBSAGENT_COMM_ALLOW)"
+        );
     }
     attach_tp(&mut ebpf, "enter_read", "syscalls", "sys_enter_read")?;
     attach_tp(&mut ebpf, "exit_read", "syscalls", "sys_exit_read")?;
@@ -153,7 +156,12 @@ async fn main() -> anyhow::Result<()> {
     // Q2 revised: glibc TcpStream uses sendto/recvfrom (strace evidence 2026-08-07).
     attach_tp(&mut ebpf, "enter_sendto", "syscalls", "sys_enter_sendto")?;
     attach_tp(&mut ebpf, "exit_sendto", "syscalls", "sys_exit_sendto")?;
-    attach_tp(&mut ebpf, "enter_recvfrom", "syscalls", "sys_enter_recvfrom")?;
+    attach_tp(
+        &mut ebpf,
+        "enter_recvfrom",
+        "syscalls",
+        "sys_enter_recvfrom",
+    )?;
     attach_tp(&mut ebpf, "exit_recvfrom", "syscalls", "sys_exit_recvfrom")?;
     attach_tp(&mut ebpf, "enter_readv", "syscalls", "sys_enter_readv")?;
     attach_tp(&mut ebpf, "exit_readv", "syscalls", "sys_exit_readv")?;
@@ -182,18 +190,12 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    let events_map = ebpf
-        .take_map("EVENTS")
-        .context("EVENTS map missing")?;
-    let drops_map = ebpf
-        .take_map("DROPS")
-        .context("DROPS map missing")?;
+    let events_map = ebpf.take_map("EVENTS").context("EVENTS map missing")?;
+    let drops_map = ebpf.take_map("DROPS").context("DROPS map missing")?;
     let sock_meta_map = ebpf
         .take_map("SOCK_META")
         .context("SOCK_META map missing")?;
-    let inflight_map = ebpf
-        .take_map("INFLIGHT")
-        .context("INFLIGHT map missing")?;
+    let inflight_map = ebpf.take_map("INFLIGHT").context("INFLIGHT map missing")?;
     let unmapped_map = ebpf
         .take_map("TLS_UNMAPPED")
         .context("TLS_UNMAPPED map missing")?;
@@ -233,8 +235,7 @@ async fn main() -> anyhow::Result<()> {
     let cgroup_index = spawn_cgroup_index_if_configured();
     let profile_store = Arc::new(Mutex::new(ProfileStore::new(profile_cfg.clone())));
     let export = Arc::new(ExportHub::spawn(
-        profile_active
-            .then(|| Arc::clone(&profile_store)),
+        profile_active.then(|| Arc::clone(&profile_store)),
     ));
     let rates = Arc::new(Mutex::new(Vec::new()));
     let drop_count = Arc::new(Mutex::new(0u64));
@@ -629,7 +630,10 @@ async fn main() -> anyhow::Result<()> {
         .label;
     info!("Phase 7 agent running (h2/gRPC + HTTP/1.1). q quit, t toggle view.");
     if profile_active {
-        info!("Phase 12 CPU profiles enabled (join on spans >= {} ms)", profile_cfg.min_latency_ns / 1_000_000);
+        info!(
+            "Phase 12 CPU profiles enabled (join on spans >= {} ms)",
+            profile_cfg.min_latency_ns / 1_000_000
+        );
     }
     println!("obsagent ready pid={agent_tgid} src={self_src}");
     let _ = std::io::Write::flush(&mut std::io::stdout());
@@ -661,7 +665,12 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn report_llm_call(c: &llm::LlmCall, export: &ExportHub, identity: &Mutex<IdentityResolver>, now: Instant) {
+fn report_llm_call(
+    c: &llm::LlmCall,
+    export: &ExportHub,
+    identity: &Mutex<IdentityResolver>,
+    now: Instant,
+) {
     log_llm_call(c);
     let src = lock_mut(identity).resolve(c.tgid, now).label;
     export.record_llm(c, &src);
@@ -707,8 +716,11 @@ fn load_policy() -> anyhow::Result<Option<policy::Policy>> {
     let Some(path) = std::env::var_os("OBSAGENT_POLICY") else {
         return Ok(None);
     };
-    let text = std::fs::read_to_string(&path).with_context(|| format!("OBSAGENT_POLICY: read {path:?}"))?;
-    Ok(Some(policy::Policy::parse(&text).map_err(anyhow::Error::msg)?))
+    let text = std::fs::read_to_string(&path)
+        .with_context(|| format!("OBSAGENT_POLICY: read {path:?}"))?;
+    Ok(Some(
+        policy::Policy::parse(&text).map_err(anyhow::Error::msg)?,
+    ))
 }
 
 fn run_replay(path: &str) -> anyhow::Result<()> {
@@ -719,7 +731,9 @@ fn run_replay(path: &str) -> anyhow::Result<()> {
     let (rows, calls) = replay::replay_full(&records);
     let mut by: BTreeMap<String, Vec<u64>> = BTreeMap::new();
     for r in rows {
-        by.entry(format!("{} {}", r.endpoint.label(), r.status)).or_default().push(r.latency_ns);
+        by.entry(format!("{} {}", r.endpoint.label(), r.status))
+            .or_default()
+            .push(r.latency_ns);
     }
     println!("records={}", records.len());
     for (k, mut v) in by {
@@ -729,7 +743,14 @@ fn run_replay(path: &str) -> anyhow::Result<()> {
     for c in &calls {
         println!(
             "llm host={} path={} status={} ttfb_ns={} total_ns={} in={:?} out={:?} complete={}",
-            c.host, c.path, c.status, c.ttfb_ns, c.total_ns, c.input_tokens, c.output_tokens, c.complete
+            c.host,
+            c.path,
+            c.status,
+            c.ttfb_ns,
+            c.total_ns,
+            c.input_tokens,
+            c.output_tokens,
+            c.complete
         );
     }
     Ok(())
@@ -1579,7 +1600,11 @@ fn draw_tcp(
         ],
     )
     .header(Row::new(header_cells).style(Style::new().bold()))
-    .block(Block::default().borders(Borders::ALL).title("tcp endpoints"));
+    .block(
+        Block::default()
+            .borders(Borders::ALL)
+            .title("tcp endpoints"),
+    );
     f.render_widget(table, chunks[1]);
 
     let sparkline = Sparkline::default()
@@ -1609,9 +1634,11 @@ fn draw_http(
     .block(Block::default().borders(Borders::ALL).title("status"));
     f.render_widget(header, chunks[0]);
 
-    let header_cells = ["endpoint", "count", "rate", "p50", "p95", "p99", "4xx%", "5xx%"]
-        .into_iter()
-        .map(Cell::from);
+    let header_cells = [
+        "endpoint", "count", "rate", "p50", "p95", "p99", "4xx%", "5xx%",
+    ]
+    .into_iter()
+    .map(Cell::from);
     let table_rows = rows.iter().take(32).map(|(k, r)| {
         Row::new(vec![
             Cell::from(k.label()),
@@ -1638,7 +1665,11 @@ fn draw_http(
         ],
     )
     .header(Row::new(header_cells).style(Style::new().bold()))
-    .block(Block::default().borders(Borders::ALL).title("http endpoints"));
+    .block(
+        Block::default()
+            .borders(Borders::ALL)
+            .title("http endpoints"),
+    );
     f.render_widget(table, chunks[1]);
 
     let sparkline = Sparkline::default()

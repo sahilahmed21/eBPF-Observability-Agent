@@ -26,11 +26,7 @@ pub fn parse_bpf_sample_n(raw: Option<&str>) -> Option<u32> {
 ///
 /// BPF uses `bpf_get_prandom_u32()` as `rnd`. Never `% 0`.
 pub fn keep_io(n: u32, rnd: u32) -> bool {
-    if n <= 1 {
-        true
-    } else {
-        rnd % n == 0
-    }
+    if n <= 1 { true } else { rnd % n == 0 }
 }
 
 /// Next auto N and quiet-tick counter.

@@ -55,7 +55,12 @@ pub struct ParsedExchange {
 /// Strip sensitive headers in-place (Q14). Prefix bytes are not span
 /// attributes; call this if a future sink exports raw prefixes.
 pub fn redact_headers(buf: &mut [u8]) {
-    for header in [b"authorization:" as &[u8], b"cookie:", b"set-cookie:", b"api-key:"] {
+    for header in [
+        b"authorization:" as &[u8],
+        b"cookie:",
+        b"set-cookie:",
+        b"api-key:",
+    ] {
         redact_header_line(buf, header);
     }
 }
@@ -89,13 +94,7 @@ pub fn normalize_path(path: &str) -> String {
     }
     let parts: Vec<&str> = path
         .split('/')
-        .map(|seg| {
-            if is_numeric_id(seg) {
-                ":id"
-            } else {
-                seg
-            }
-        })
+        .map(|seg| if is_numeric_id(seg) { ":id" } else { seg })
         .collect();
     let joined = parts.join("/");
     if joined.is_empty() {
@@ -146,7 +145,10 @@ mod tests {
     #[test]
     fn normalize_numeric_segments() {
         assert_eq!(normalize_path("/users/123"), "/users/:id");
-        assert_eq!(normalize_path("/users/123/posts/456"), "/users/:id/posts/:id");
+        assert_eq!(
+            normalize_path("/users/123/posts/456"),
+            "/users/:id/posts/:id"
+        );
         assert_eq!(normalize_path("/health"), "/health");
         assert_eq!(normalize_path("/"), "/");
     }

@@ -1,6 +1,8 @@
 #![no_std]
 #![no_main]
 
+use aya_ebpf::bindings::BPF_F_USER_STACK;
+use aya_ebpf::helpers::bpf_get_stack;
 use aya_ebpf::{
     EbpfContext,
     helpers::{
@@ -11,16 +13,13 @@ use aya_ebpf::{
     maps::{Array, HashMap, PerCpuArray, RingBuf},
     programs::{PerfEventContext, ProbeContext, RetProbeContext, TracePointContext},
 };
-use aya_ebpf::bindings::BPF_F_USER_STACK;
-use aya_ebpf::helpers::bpf_get_stack;
 use aya_log_ebpf::info;
 use obsagent_common::{
-    AF_INET, AF_INET6, EVENTS_RINGBUF_BYTES, EventKind, FILE_OP_EXEC, FILE_OP_OPEN, FileOpEvent,
-    IO_BUF_LEN_UNBOUNDED, IoDir,
-    PENDING_MAP_ENTRIES, PendingEnter, PendingIo, PendingTls, SOCK_IO_PREFIX_LEN, SockIoEvent,
-    SockIoTimesEvent, SockLatencyEvent, SockMeta, SockMetaKeep, StackSampleEvent,
-    STACKS_RINGBUF_BYTES, STACK_SAMPLE_MAX_FRAMES, TlsHandshakeEvent,
-    DENIED_TGID_ENTRIES, ALLOWED_TGID_ENTRIES, http_magic, io_copy_len,
+    AF_INET, AF_INET6, ALLOWED_TGID_ENTRIES, DENIED_TGID_ENTRIES, EVENTS_RINGBUF_BYTES, EventKind,
+    FILE_OP_EXEC, FILE_OP_OPEN, FileOpEvent, IO_BUF_LEN_UNBOUNDED, IoDir, PENDING_MAP_ENTRIES,
+    PendingEnter, PendingIo, PendingTls, SOCK_IO_PREFIX_LEN, STACK_SAMPLE_MAX_FRAMES,
+    STACKS_RINGBUF_BYTES, SockIoEvent, SockIoTimesEvent, SockLatencyEvent, SockMeta, SockMetaKeep,
+    StackSampleEvent, TlsHandshakeEvent, http_magic, io_copy_len,
 };
 
 // Tracepoint field offsets from this kernel's format files (WSL2 6.6).
@@ -58,24 +57,20 @@ static SOCK_META: HashMap<u64, SockMeta> =
 
 /// Phase 3 Q1: SSL* → fd (from SSL_set_fd / rfd / wfd).
 #[map]
-static SSL_FD: HashMap<u64, i32> =
-    HashMap::<u64, i32>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+static SSL_FD: HashMap<u64, i32> = HashMap::<u64, i32>::with_max_entries(PENDING_MAP_ENTRIES, 0);
 
 /// Reverse of `SSL_FD` for close/`SSL_free` cleanup. Key = (tgid, fd) → ssl*.
 #[map]
-static FD_SSL: HashMap<u64, u64> =
-    HashMap::<u64, u64>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+static FD_SSL: HashMap<u64, u64> = HashMap::<u64, u64>::with_max_entries(PENDING_MAP_ENTRIES, 0);
 
 /// Phase 3 Q8: fds known to be TLS — skip Phase 2 sock I/O. Key = (tgid, fd).
 #[map]
-static TLS_FDS: HashMap<u64, u8> =
-    HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+static TLS_FDS: HashMap<u64, u8> = HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
 
 /// HTTP-magic emit sets this; continuation prefixes skip magic. Cleared on
 /// close and by userspace after a header half-flush.
 #[map]
-static INFLIGHT: HashMap<u64, u8> =
-    HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
+static INFLIGHT: HashMap<u64, u8> = HashMap::<u64, u8>::with_max_entries(PENDING_MAP_ENTRIES, 0);
 
 #[map]
 static EVENTS: RingBuf = RingBuf::with_byte_size(EVENTS_RINGBUF_BYTES, 0);
@@ -96,8 +91,7 @@ static SAMPLE_N: Array<u32> = Array::with_max_entries(1, 0);
 
 /// Processes that must never be captured (deny-list mode). Presence = skip.
 #[map]
-static DENIED_TGID: HashMap<u32, u8> =
-    HashMap::<u32, u8>::with_max_entries(DENIED_TGID_ENTRIES, 0);
+static DENIED_TGID: HashMap<u32, u8> = HashMap::<u32, u8>::with_max_entries(DENIED_TGID_ENTRIES, 0);
 
 /// Exclusive allow-list mode: capture only if present. Used when ALLOW_ONLY[0] != 0.
 #[map]
@@ -748,11 +742,7 @@ fn peer_addr(pending: &PendingEnter, ret: i64) -> (u32, u16, SockMeta) {
         (pending.daddr_be, pending.dport_be, meta)
     } else if pending.sockaddr_ptr != 0 && ret >= 0 {
         match read_sockaddr(pending.sockaddr_ptr) {
-            Ok(meta) => (
-                meta.v4_addr().unwrap_or(0),
-                meta.dport_be,
-                meta,
-            ),
+            Ok(meta) => (meta.v4_addr().unwrap_or(0), meta.dport_be, meta),
             Err(_) => (0, 0, SockMeta::with_peer_v4(0, 0)),
         }
     } else {
@@ -1085,7 +1075,9 @@ fn try_enter_ssl_io_ex(ctx: &ProbeContext, dir: IoDir) -> Result<(), u32> {
         dir: dir as u8,
         _pad: [0; 7],
     };
-    PENDING_TLS_EX.insert(&tid(), &pending, 0).map_err(|_| 1u32)?;
+    PENDING_TLS_EX
+        .insert(&tid(), &pending, 0)
+        .map_err(|_| 1u32)?;
     Ok(())
 }
 

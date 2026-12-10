@@ -8,8 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Explicit latency bucket upper bounds in milliseconds (Phase 5 Q1).
 pub const LATENCY_BOUNDS_MS: &[f64] = &[
-    1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0,
-    10000.0,
+    1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0,
 ];
 
 /// Max distinct HTTP series before overflow (Phase 5 Q6).
@@ -439,8 +438,8 @@ mod tests {
         assert!(body.contains("obsagent.sample_n"));
         assert!(!body.contains("Authorization"));
         let v: serde_json::Value = serde_json::from_str(&body).expect("otlp json");
-        let hist = &v["resourceMetrics"][0]["scopeMetrics"][0]["metrics"][0]["histogram"]
-            ["dataPoints"][0];
+        let hist =
+            &v["resourceMetrics"][0]["scopeMetrics"][0]["metrics"][0]["histogram"]["dataPoints"][0];
         let count: u64 = hist["count"].as_str().unwrap().parse().unwrap();
         let buckets: u64 = hist["bucketCounts"]
             .as_array()

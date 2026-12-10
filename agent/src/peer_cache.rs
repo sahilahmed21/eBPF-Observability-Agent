@@ -25,8 +25,7 @@ pub struct PeerCache {
 impl PeerCache {
     pub fn insert(&mut self, tgid: u32, fd: i32, peer: PeerAddr, now: Instant) {
         if self.map.len() >= CAP {
-            self.map
-                .retain(|_, e| now.duration_since(e.at) <= TTL);
+            self.map.retain(|_, e| now.duration_since(e.at) <= TTL);
         }
         if self.map.len() >= CAP {
             self.map.clear();

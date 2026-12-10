@@ -92,7 +92,12 @@ impl ProfileStore {
     }
 
     /// Join top [`PROFILE_TOP_FRAMES`] symbols for a completed span (BPF monotonic window).
-    pub fn join(&mut self, tgid: u32, t_start_ns: u64, t_end_ns: u64) -> Option<[String; PROFILE_TOP_FRAMES]> {
+    pub fn join(
+        &mut self,
+        tgid: u32,
+        t_start_ns: u64,
+        t_end_ns: u64,
+    ) -> Option<[String; PROFILE_TOP_FRAMES]> {
         if t_end_ns <= t_start_ns {
             return None;
         }

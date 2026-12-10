@@ -168,17 +168,19 @@ mod tests {
     fn split_header_becomes_one_event() {
         let mut r = Reassembler::default();
         let now = Instant::now();
-        assert!(r
-            .push(&io(IoDir::Write, 3, 10, b"GET /slow HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            r.push(&io(IoDir::Write, 3, 10, b"GET /slow HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let out = r
-            .push(
-                &io(IoDir::Write, 3, 20, b"Host: x\r\n\r\n"),
-                now,
-            )
+            .push(&io(IoDir::Write, 3, 20, b"Host: x\r\n\r\n"), now)
             .expect("flush");
         assert!(out.prefix[..out.prefix_len as usize].starts_with(b"GET /slow"));
-        assert!(out.prefix[..out.prefix_len as usize].windows(4).any(|w| w == b"\r\n\r\n"));
+        assert!(
+            out.prefix[..out.prefix_len as usize]
+                .windows(4)
+                .any(|w| w == b"\r\n\r\n")
+        );
         assert_eq!(out.ts_ns, 10);
         assert_eq!(r.bufs.len(), 0);
     }
@@ -189,12 +191,7 @@ mod tests {
         let now = Instant::now();
         let out = r
             .push(
-                &io(
-                    IoDir::Write,
-                    3,
-                    5,
-                    b"GET / HTTP/1.1\r\nHost: x\r\n\r\n",
-                ),
+                &io(IoDir::Write, 3, 5, b"GET / HTTP/1.1\r\nHost: x\r\n\r\n"),
                 now,
             )
             .expect("pass");
@@ -206,14 +203,12 @@ mod tests {
     fn dirs_do_not_mix() {
         let mut r = Reassembler::default();
         let now = Instant::now();
-        assert!(r
-            .push(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            r.push(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let resp = r
-            .push(
-                &io(IoDir::Read, 3, 2, b"HTTP/1.1 200 OK\r\n\r\n"),
-                now,
-            )
+            .push(&io(IoDir::Read, 3, 2, b"HTTP/1.1 200 OK\r\n\r\n"), now)
             .expect("resp complete");
         assert!(resp.prefix.starts_with(b"HTTP/"));
         assert_eq!(r.bufs.len(), 1);
@@ -235,9 +230,10 @@ mod tests {
     fn ignores_non_http() {
         let mut r = Reassembler::default();
         let now = Instant::now();
-        assert!(r
-            .push(&io(IoDir::Write, 3, 1, b"SSH-2.0-OpenSSH"), now)
-            .is_none());
+        assert!(
+            r.push(&io(IoDir::Write, 3, 1, b"SSH-2.0-OpenSSH"), now)
+                .is_none()
+        );
         assert_eq!(r.bufs.len(), 0);
     }
 
@@ -245,9 +241,10 @@ mod tests {
     fn response_ts_is_last_chunk() {
         let mut r = Reassembler::default();
         let now = Instant::now();
-        assert!(r
-            .push(&io(IoDir::Read, 4, 100, b"HTTP/1.1 200 OK\r\n"), now)
-            .is_none());
+        assert!(
+            r.push(&io(IoDir::Read, 4, 100, b"HTTP/1.1 200 OK\r\n"), now)
+                .is_none()
+        );
         let out = r
             .push(&io(IoDir::Read, 4, 250, b"Content-Length: 0\r\n\r\n"), now)
             .expect("resp");

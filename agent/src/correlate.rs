@@ -260,9 +260,10 @@ mod tests {
     fn client_write_then_read_emits_latency() {
         let mut c = Correlator::default();
         let now = Instant::now();
-        assert!(c
-            .observe(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let ex = c
             .observe(
                 &io(IoDir::Read, 3, 1_050_000_000, b"HTTP/1.1 200 OK\r\n"),
@@ -280,9 +281,10 @@ mod tests {
     fn server_read_then_write_emits_latency() {
         let mut c = Correlator::default();
         let now = Instant::now();
-        assert!(c
-            .observe(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let ex = c
             .observe(&io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"), now)
             .expect("exchange");
@@ -294,15 +296,14 @@ mod tests {
     fn client_only_ignores_server_read_then_write() {
         let mut c = Correlator::default();
         let now = Instant::now();
-        assert!(c
-            .observe_client(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
-            .is_none());
-        assert!(c
-            .observe_client(
-                &io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"),
-                now,
-            )
-            .is_none());
+        assert!(
+            c.observe_client(&io(IoDir::Read, 7, 10, b"POST /x HTTP/1.1\r\n"), now)
+                .is_none()
+        );
+        assert!(
+            c.observe_client(&io(IoDir::Write, 7, 500, b"HTTP/1.1 201 Created\r\n"), now,)
+                .is_none()
+        );
         assert_eq!(c.pending_len(), 0);
     }
 
@@ -310,9 +311,10 @@ mod tests {
     fn client_only_write_then_read_emits() {
         let mut c = Correlator::default();
         let now = Instant::now();
-        assert!(c
-            .observe_client(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe_client(&io(IoDir::Write, 3, 1_000, b"GET / HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let ex = c
             .observe_client(
                 &io(IoDir::Read, 3, 1_050_000_000, b"HTTP/1.1 200 OK\r\n"),
@@ -326,9 +328,10 @@ mod tests {
     fn rejects_response_as_first_half() {
         let mut c = Correlator::default();
         let now = Instant::now();
-        assert!(c
-            .observe(&io(IoDir::Read, 3, 1, b"HTTP/1.1 200 OK\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe(&io(IoDir::Read, 3, 1, b"HTTP/1.1 200 OK\r\n"), now)
+                .is_none()
+        );
         assert_eq!(c.pending_len(), 0);
     }
 
@@ -337,9 +340,10 @@ mod tests {
         let mut c = Correlator::default();
         let now = Instant::now();
         c.observe(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now);
-        assert!(c
-            .observe(&io(IoDir::Read, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe(&io(IoDir::Read, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         // Second GET restarts pending as request.
         assert_eq!(c.pending_len(), 1);
     }
@@ -360,9 +364,10 @@ mod tests {
         let mut c = Correlator::default();
         let now = Instant::now();
         c.observe(&io(IoDir::Write, 3, 1, b"GET /a HTTP/1.1\r\n"), now);
-        assert!(c
-            .observe(&io(IoDir::Write, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
-            .is_none());
+        assert!(
+            c.observe(&io(IoDir::Write, 3, 2, b"GET /b HTTP/1.1\r\n"), now)
+                .is_none()
+        );
         let ex = c
             .observe(&io(IoDir::Read, 3, 100, b"HTTP/1.1 200 OK\r\n"), now)
             .expect("exchange");

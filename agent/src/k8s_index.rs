@@ -371,13 +371,12 @@ pub fn parse_pod_list_page(body: &str) -> anyhow::Result<(PodIndex, Option<Strin
                 .by_uid
                 .insert(uid.to_string(), (ns.to_string(), name.to_string()));
         }
-        let deleting = meta.deletion_timestamp.as_deref().is_some_and(|s| !s.is_empty());
+        let deleting = meta
+            .deletion_timestamp
+            .as_deref()
+            .is_some_and(|s| !s.is_empty());
         let host_network = item.spec.as_ref().is_some_and(|s| s.host_network);
-        let running = item
-            .status
-            .as_ref()
-            .and_then(|s| s.phase.as_deref())
-            == Some("Running");
+        let running = item.status.as_ref().and_then(|s| s.phase.as_deref()) == Some("Running");
         if !running || host_network || deleting {
             continue;
         }
@@ -633,7 +632,11 @@ mod tests {
     fn empty_items_is_ok_empty() {
         let idx = parse_pod_list_json(r#"{"items":[]}"#).unwrap();
         assert!(idx.is_empty());
-        assert!(parse_service_cluster_ips(r#"{"items":[]}"#).unwrap().is_empty());
+        assert!(
+            parse_service_cluster_ips(r#"{"items":[]}"#)
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
@@ -734,6 +737,9 @@ mod tests {
         acc.absorb_pods(p2);
         assert_eq!(acc.lookup_uid("ua"), Some(("demo".into(), "a".into())));
         assert_eq!(acc.lookup_uid("ub"), Some(("demo".into(), "b".into())));
-        assert_eq!(acc.lookup_ip(v4(10, 0, 0, 2)), Some(("demo".into(), "b".into())));
+        assert_eq!(
+            acc.lookup_ip(v4(10, 0, 0, 2)),
+            Some(("demo".into(), "b".into()))
+        );
     }
 }

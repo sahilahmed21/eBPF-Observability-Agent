@@ -12,7 +12,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use log::{debug, info, warn};
-use tokio::time::{interval, MissedTickBehavior};
+use tokio::time::{MissedTickBehavior, interval};
 
 use crate::identity::extract_pod_uid;
 
@@ -144,10 +144,7 @@ mod tests {
     }
 
     fn tempfile_dir() -> PathBuf {
-        let p = std::env::temp_dir().join(format!(
-            "obsagent-cgroup-test-{}",
-            std::process::id()
-        ));
+        let p = std::env::temp_dir().join(format!("obsagent-cgroup-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         // ensure traversable

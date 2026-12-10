@@ -11,21 +11,18 @@ use std::time::Duration;
 fn once(host: &str, port: u16, path: &str) -> Result<(), String> {
     let addr = format!("{host}:{port}");
     let mut stream = TcpStream::connect(&addr).map_err(|e| e.to_string())?;
-    stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
-        .ok();
-    let req = format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n"
-    );
+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
+    let req = format!("GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n");
     stream
         .write_all(req.as_bytes())
         .map_err(|e| e.to_string())?;
     let mut buf = Vec::new();
-    stream
-        .read_to_end(&mut buf)
-        .map_err(|e| e.to_string())?;
+    stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
     if !buf.windows(7).any(|w| w == b"HTTP/1.") {
-        return Err(format!("bad response for {path}: {:?}", &buf[..buf.len().min(80)]));
+        return Err(format!(
+            "bad response for {path}: {:?}",
+            &buf[..buf.len().min(80)]
+        ));
     }
     Ok(())
 }
@@ -34,37 +31,21 @@ fn once(host: &str, port: u16, path: &str) -> Result<(), String> {
 fn split_header(host: &str, port: u16, path: &str) -> Result<(), String> {
     let addr = format!("{host}:{port}");
     let mut stream = TcpStream::connect(&addr).map_err(|e| e.to_string())?;
-    stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
-        .ok();
+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
     let line1 = format!("GET {path} HTTP/1.1\r\n");
     let line2 = format!("Host: {host}:{port}\r\nConnection: close\r\n\r\n");
     let fd = stream.as_raw_fd();
-    let n1 = unsafe {
-        libc::write(
-            fd,
-            line1.as_ptr() as *const libc::c_void,
-            line1.len(),
-        )
-    };
+    let n1 = unsafe { libc::write(fd, line1.as_ptr() as *const libc::c_void, line1.len()) };
     if n1 < 0 {
         return Err("write1 failed".into());
     }
     thread::sleep(Duration::from_millis(50));
-    let n2 = unsafe {
-        libc::write(
-            fd,
-            line2.as_ptr() as *const libc::c_void,
-            line2.len(),
-        )
-    };
+    let n2 = unsafe { libc::write(fd, line2.as_ptr() as *const libc::c_void, line2.len()) };
     if n2 < 0 {
         return Err("write2 failed".into());
     }
     let mut buf = Vec::new();
-    stream
-        .read_to_end(&mut buf)
-        .map_err(|e| e.to_string())?;
+    stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
     if !buf.windows(7).any(|w| w == b"HTTP/1.") {
         return Err(format!(
             "bad split-header response: {:?}",

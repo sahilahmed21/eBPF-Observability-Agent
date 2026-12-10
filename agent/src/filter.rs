@@ -219,10 +219,7 @@ pub fn allowed_tgids_from_proc(proc_root: &Path, filter: &CommFilter) -> HashSet
 /// `(remove, insert)` to move a published BPF tgid set to `desired`.
 ///
 /// Apply **remove first**, then insert. Only record keys whose map op succeeded.
-pub fn tgid_map_delta(
-    published: &HashSet<u32>,
-    desired: &HashSet<u32>,
-) -> (Vec<u32>, Vec<u32>) {
+pub fn tgid_map_delta(published: &HashSet<u32>, desired: &HashSet<u32>) -> (Vec<u32>, Vec<u32>) {
     let remove: Vec<u32> = published.difference(desired).copied().collect();
     let insert: Vec<u32> = desired.difference(published).copied().collect();
     (remove, insert)
@@ -276,7 +273,10 @@ fn k8s_defaults_enabled(val: Option<&str>, token_exists: bool) -> bool {
         None => false,
         Some(s) => {
             let s = s.trim();
-            !(s.is_empty() || s == "0" || s.eq_ignore_ascii_case("false") || s.eq_ignore_ascii_case("no"))
+            !(s.is_empty()
+                || s == "0"
+                || s.eq_ignore_ascii_case("false")
+                || s.eq_ignore_ascii_case("no"))
         }
     }
 }
@@ -298,11 +298,7 @@ mod tests {
 
     #[test]
     fn extra_deny() {
-        let f = CommFilter::new(
-            ["nginx".into()].into_iter().collect(),
-            None,
-            false,
-        );
+        let f = CommFilter::new(["nginx".into()].into_iter().collect(), None, false);
         assert!(!f.allow("nginx"));
         assert!(f.allow("dockerd"));
     }
@@ -418,8 +414,14 @@ mod tests {
 
     #[test]
     fn thread_group_leader_requires_matching_tgid() {
-        assert!(is_thread_group_leader("Name:\tkubelet\nTgid:\t1001\n", 1001));
-        assert!(!is_thread_group_leader("Name:\tkubelet\nTgid:\t1001\n", 3003));
+        assert!(is_thread_group_leader(
+            "Name:\tkubelet\nTgid:\t1001\n",
+            1001
+        ));
+        assert!(!is_thread_group_leader(
+            "Name:\tkubelet\nTgid:\t1001\n",
+            3003
+        ));
         assert!(!is_thread_group_leader("Name:\tkubelet\n", 1001));
     }
 
@@ -480,7 +482,13 @@ mod tests {
         let published = HashSet::from([1u32, 2]);
         let desired = HashSet::from([2u32, 3]);
         let (del, ins) = tgid_map_delta(&published, &desired);
-        assert_eq!(del.into_iter().collect::<HashSet<_>>(), HashSet::from([1u32]));
-        assert_eq!(ins.into_iter().collect::<HashSet<_>>(), HashSet::from([3u32]));
+        assert_eq!(
+            del.into_iter().collect::<HashSet<_>>(),
+            HashSet::from([1u32])
+        );
+        assert_eq!(
+            ins.into_iter().collect::<HashSet<_>>(),
+            HashSet::from([3u32])
+        );
     }
 }

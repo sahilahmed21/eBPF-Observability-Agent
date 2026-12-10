@@ -118,9 +118,10 @@ mod tests {
 
     #[test]
     fn benign_paths_pass() {
-        assert!(p()
-            .check(Op::Open, "/lib/x86_64-linux-gnu/libc.so.6")
-            .is_none());
+        assert!(
+            p().check(Op::Open, "/lib/x86_64-linux-gnu/libc.so.6")
+                .is_none()
+        );
         assert!(p().check(Op::Exec, "/usr/bin/git").is_none());
     }
 

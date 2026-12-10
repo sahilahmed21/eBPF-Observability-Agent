@@ -357,7 +357,7 @@ impl SockMeta {
             Some(m) => match m.io_sampled_keep() {
                 Some(keep) => SockMetaKeep::Decided(keep),
                 None => SockMetaKeep::Undecided,
-            }
+            },
         }
     }
 
@@ -621,7 +621,10 @@ mod tests {
     fn tls_io_is_sock_io_twin() {
         assert_eq!(TLS_IO_EVENT_SIZE, SOCK_IO_EVENT_SIZE);
         assert_eq!(TLS_IO_EVENT_SIZE, 296);
-        assert_eq!(core::mem::size_of::<TlsIoEvent>(), core::mem::size_of::<SockIoEvent>());
+        assert_eq!(
+            core::mem::size_of::<TlsIoEvent>(),
+            core::mem::size_of::<SockIoEvent>()
+        );
         assert_eq!(core::mem::align_of::<TlsIoEvent>(), 8);
     }
 
@@ -666,9 +669,7 @@ mod tests {
         assert!(m.has_addr());
         assert_eq!(m.io_sampled_keep(), Some(false));
         assert_eq!(
-            SockMeta::FLAG_HAS_ADDR
-                | SockMeta::FLAG_SAMPLE_DECIDED
-                | SockMeta::FLAG_KEEP_IO,
+            SockMeta::FLAG_HAS_ADDR | SockMeta::FLAG_SAMPLE_DECIDED | SockMeta::FLAG_KEEP_IO,
             0b111
         );
         assert_eq!(DENIED_TGID_ENTRIES, PENDING_MAP_ENTRIES);

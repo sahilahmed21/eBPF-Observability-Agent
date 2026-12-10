@@ -1,9 +1,9 @@
 //! RingBuf demux (Phase 2 Q5 / Phase 3 Q3): kind byte selects payload layout.
 
 use obsagent_common::{
-    EventKind, FileOpEvent, FILE_OP_EVENT_SIZE, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SOCK_IO_TIMES_EVENT_SIZE,
-    SOCK_LATENCY_EVENT_SIZE, SockIoEvent, SockIoTimesEvent, SockLatencyEvent,
-    TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
+    EventKind, FILE_OP_EVENT_SIZE, FileOpEvent, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN,
+    SOCK_IO_TIMES_EVENT_SIZE, SOCK_LATENCY_EVENT_SIZE, SockIoEvent, SockIoTimesEvent,
+    SockLatencyEvent, TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -48,9 +48,8 @@ pub fn decode_event(bytes: &[u8]) -> Option<DecodedEvent> {
                 return None;
             }
             // SAFETY: kernel wrote SockLatencyEvent; length checked.
-            let ev = unsafe {
-                core::ptr::read_unaligned(bytes.as_ptr().cast::<SockLatencyEvent>())
-            };
+            let ev =
+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<SockLatencyEvent>()) };
             if ev.kind != kind as u8 {
                 return None;
             }
@@ -62,9 +61,8 @@ pub fn decode_event(bytes: &[u8]) -> Option<DecodedEvent> {
             if bytes.len() < SOCK_IO_TIMES_EVENT_SIZE {
                 return None;
             }
-            let ev = unsafe {
-                core::ptr::read_unaligned(bytes.as_ptr().cast::<SockIoTimesEvent>())
-            };
+            let ev =
+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<SockIoTimesEvent>()) };
             if ev.kind != kind as u8 {
                 return None;
             }
@@ -74,9 +72,8 @@ pub fn decode_event(bytes: &[u8]) -> Option<DecodedEvent> {
             if bytes.len() < TLS_HANDSHAKE_EVENT_SIZE {
                 return None;
             }
-            let ev = unsafe {
-                core::ptr::read_unaligned(bytes.as_ptr().cast::<TlsHandshakeEvent>())
-            };
+            let ev =
+                unsafe { core::ptr::read_unaligned(bytes.as_ptr().cast::<TlsHandshakeEvent>()) };
             if ev.kind != kind as u8 {
                 return None;
             }
@@ -115,7 +112,7 @@ mod tests {
     use super::*;
     use obsagent_common::{
         EventKind, IoDir, SOCK_IO_EVENT_SIZE, SOCK_IO_PREFIX_LEN, SOCK_IO_TIMES_EVENT_SIZE,
-        TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, SockIoTimesEvent, TlsHandshakeEvent,
+        SockIoTimesEvent, TLS_HANDSHAKE_EVENT_SIZE, TLS_IO_EVENT_SIZE, TlsHandshakeEvent,
     };
 
     #[test]
@@ -257,10 +254,7 @@ mod tests {
             },
         };
         let bytes = unsafe {
-            core::slice::from_raw_parts(
-                (&ev as *const SockIoEvent).cast::<u8>(),
-                TLS_IO_EVENT_SIZE,
-            )
+            core::slice::from_raw_parts((&ev as *const SockIoEvent).cast::<u8>(), TLS_IO_EVENT_SIZE)
         };
         match decode_event(bytes) {
             Some(DecodedEvent::TlsIo(out)) => {

@@ -15,8 +15,8 @@ use crate::metrics_registry::{HttpObs, MetricsRegistry};
 use crate::profile::ProfileStore;
 use crate::service_map::DstId;
 use crate::trace_export::{
-    build_span, sample_n_from_env, sampled, to_otlp_traces_json, HandshakeIndex, SpanQueue,
-    TraceMeta, SPAN_QUEUE_CAP,
+    HandshakeIndex, SPAN_QUEUE_CAP, SpanQueue, TraceMeta, build_span, sample_n_from_env, sampled,
+    to_otlp_traces_json,
 };
 
 pub struct ExportHub {
@@ -102,16 +102,7 @@ impl ExportHub {
                         q.take_all()
                     };
                     if let (Some(url), Some(body)) = (metrics_url.as_ref(), metrics_body) {
-                        post_otlp(
-                            &client,
-                            url,
-                            body,
-                            &exported_t,
-                            &dropped_t,
-                            &reg,
-                            None,
-                        )
-                        .await;
+                        post_otlp(&client, url, body, &exported_t, &dropped_t, &reg, None).await;
                     }
                     if let Some(url) = traces_url.as_ref() {
                         if !batch.is_empty() {
@@ -247,7 +238,8 @@ impl ExportHub {
             g.record(&obs);
         }
         let t_end_ns = meta.t_start_ns.saturating_add(latency_ns);
-        let profile_frames = self.try_profile_join(meta.tgid, meta.t_start_ns, t_end_ns, latency_ns);
+        let profile_frames =
+            self.try_profile_join(meta.tgid, meta.t_start_ns, t_end_ns, latency_ns);
         if !self.enabled {
             return;
         }
@@ -276,11 +268,7 @@ impl ExportHub {
             handshake_ns,
             profile_frames,
         );
-        let queued = self
-            .spans
-            .lock()
-            .map(|mut q| q.push(span))
-            .unwrap_or(false);
+        let queued = self.spans.lock().map(|mut q| q.push(span)).unwrap_or(false);
         if queued {
             if handshake_ns.is_some() {
                 if let Ok(mut h) = self.handshake.lock() {
@@ -471,7 +459,10 @@ mod tests {
         }
     }
 
-    fn hub_with_profile(enabled_otlp: bool, sample_n: u64) -> (ExportHub, Arc<Mutex<ProfileStore>>) {
+    fn hub_with_profile(
+        enabled_otlp: bool,
+        sample_n: u64,
+    ) -> (ExportHub, Arc<Mutex<ProfileStore>>) {
         use crate::profile::{ProfileConfig, ProfileStore};
         use std::time::Duration;
 
@@ -530,10 +521,11 @@ mod tests {
             })
             .find(|m| !sampled(10, *m))
             .expect("a non-sampled meta");
-        store
-            .lock()
-            .unwrap()
-            .push_symbolized(9, meta.t_start_ns + 1_000, vec!["handler_fn".into()]);
+        store.lock().unwrap().push_symbolized(
+            9,
+            meta.t_start_ns + 1_000,
+            vec!["handler_fn".into()],
+        );
         hub.record_exchange(
             "src",
             &DstId::IpPort {
@@ -725,9 +717,7 @@ mod tests {
             addr: "10.0.0.1:80".into(),
         };
         let now = Instant::now();
-        hub.record_exchange(
-            "src", &dst, "GET", "/a", 1, 200, "http", None, meta(), now,
-        );
+        hub.record_exchange("src", &dst, "GET", "/a", 1, 200, "http", None, meta(), now);
         hub.record_exchange(
             "src",
             &dst,
@@ -759,7 +749,16 @@ mod tests {
         };
         let now = Instant::now();
         hub.record_exchange(
-            "src", &dst, "GET", "/fill", 1, 200, "http", None, meta(), now,
+            "src",
+            &dst,
+            "GET",
+            "/fill",
+            1,
+            200,
+            "http",
+            None,
+            meta(),
+            now,
         );
         hub.note_handshake(9, 4, 3_000_000, 50, now);
         hub.record_exchange(

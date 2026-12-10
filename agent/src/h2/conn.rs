@@ -9,8 +9,8 @@ use std::time::Instant;
 use obsagent_common::{IoDir, SockIoEvent};
 
 use super::frame::{
-    headers_fragment, looks_like_h2, FrameHeader, CLIENT_PREFACE, FLAG_END_HEADERS, HEADER_LEN,
-    TYPE_CONTINUATION, TYPE_GOAWAY, TYPE_HEADERS, TYPE_RST_STREAM,
+    CLIENT_PREFACE, FLAG_END_HEADERS, FrameHeader, HEADER_LEN, TYPE_CONTINUATION, TYPE_GOAWAY,
+    TYPE_HEADERS, TYPE_RST_STREAM, headers_fragment, looks_like_h2,
 };
 use super::hpack::Decoder;
 use crate::correlate::TIMEOUT;
@@ -382,12 +382,7 @@ fn drain_frames(
     outcome
 }
 
-fn apply_control(
-    conn: &mut H2Conn,
-    dir: IoDir,
-    hdr: FrameHeader,
-    outcome: &mut FrameOutcome,
-) {
+fn apply_control(conn: &mut H2Conn, dir: IoDir, hdr: FrameHeader, outcome: &mut FrameOutcome) {
     match hdr.ty {
         TYPE_RST_STREAM => {
             conn.streams.remove(&hdr.stream_id);
@@ -451,9 +446,7 @@ fn apply_headers_or_control(
 }
 
 fn waiting_preface(buf: &[u8]) -> bool {
-    buf.starts_with(b"PRI")
-        && buf.len() < CLIENT_PREFACE.len()
-        && CLIENT_PREFACE.starts_with(buf)
+    buf.starts_with(b"PRI") && buf.len() < CLIENT_PREFACE.len() && CLIENT_PREFACE.starts_with(buf)
 }
 
 fn strip_preface(buf: &mut Vec<u8>) {

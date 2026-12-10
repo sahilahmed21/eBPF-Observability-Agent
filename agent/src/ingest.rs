@@ -8,7 +8,7 @@ use std::time::Instant;
 use obsagent_common::{IoDir, SockIoEvent};
 
 use crate::correlate::{Correlator, Exchange};
-use crate::h2::{looks_like_h2, looks_like_http11, H2Exchange, H2Registry};
+use crate::h2::{H2Exchange, H2Registry, looks_like_h2, looks_like_http11};
 use crate::llm::{LlmCall, LlmTracker};
 use crate::reassemble::Reassembler;
 

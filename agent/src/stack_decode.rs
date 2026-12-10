@@ -1,7 +1,7 @@
 //! Decode `STACKS` RingBuf records (Phase 12).
 
 use obsagent_common::{
-    EventKind, StackSampleEvent, STACK_SAMPLE_EVENT_SIZE, STACK_SAMPLE_MAX_FRAMES,
+    EventKind, STACK_SAMPLE_EVENT_SIZE, STACK_SAMPLE_MAX_FRAMES, StackSampleEvent,
 };
 
 pub fn decode_stack_sample(bytes: &[u8]) -> Option<StackSampleEvent> {
@@ -35,8 +35,9 @@ mod tests {
             _pad1: [0; 3],
             ips: [0x1000, 0x2000, 0, 0, 0, 0, 0, 0],
         };
-        let bytes =
-            unsafe { core::slice::from_raw_parts(&ev as *const _ as *const u8, STACK_SAMPLE_EVENT_SIZE) };
+        let bytes = unsafe {
+            core::slice::from_raw_parts(&ev as *const _ as *const u8, STACK_SAMPLE_EVENT_SIZE)
+        };
         let got = decode_stack_sample(bytes).unwrap();
         assert_eq!(got.tgid, 42);
         assert_eq!(got.frame_count, 2);

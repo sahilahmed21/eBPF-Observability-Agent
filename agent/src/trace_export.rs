@@ -110,7 +110,11 @@ pub fn build_llm_span_at(
         profile_frames: None,
         llm: Some(LlmAttrs {
             // shortcut: provider guessed from the path, upgrade when the Host/model is parsed.
-            provider: if c.path.starts_with("/v1/messages") { "anthropic" } else { "openai" },
+            provider: if c.path.starts_with("/v1/messages") {
+                "anthropic"
+            } else {
+                "openai"
+            },
             ttfb_ns: c.ttfb_ns,
             input_tokens: c.input_tokens,
             output_tokens: c.output_tokens,
@@ -135,9 +139,7 @@ pub fn sampled(n: u64, meta: TraceMeta) -> bool {
 }
 
 pub fn span_ids(meta: TraceMeta) -> ([u8; 16], [u8; 8]) {
-    let a = splitmix64(
-        meta.t_start_ns ^ ((meta.tgid as u64) << 32) ^ (meta.fd as u32 as u64),
-    );
+    let a = splitmix64(meta.t_start_ns ^ ((meta.tgid as u64) << 32) ^ (meta.fd as u32 as u64));
     let b = splitmix64(a ^ ((meta.stream_id as u64) << 32) ^ meta.t_start_ns.rotate_left(17));
     let c = splitmix64(b ^ 0xA5A5_A5A5_A5A5_A5A5);
     let mut trace = [0u8; 16];
@@ -239,7 +241,11 @@ pub fn to_otlp_traces_json(spans: &[SpanRec]) -> String {
 }
 
 fn span_json(s: &SpanRec) -> String {
-    let kind = if s.kind_client { KIND_CLIENT } else { KIND_SERVER };
+    let kind = if s.kind_client {
+        KIND_CLIENT
+    } else {
+        KIND_SERVER
+    };
     let status = span_otel_status(&s.protocol, s.status_code);
     let mut attrs = vec![
         kv_str("src", &s.src),
@@ -270,7 +276,10 @@ fn span_json(s: &SpanRec) -> String {
             attrs.push(kv_int("gen_ai.usage.output_tokens", n as i64));
         }
         attrs.push(kv_int("obsagent.llm.ttfb_ns", l.ttfb_ns as i64));
-        attrs.push(kv_str("obsagent.llm.complete", if l.complete { "true" } else { "false" }));
+        attrs.push(kv_str(
+            "obsagent.llm.complete",
+            if l.complete { "true" } else { "false" },
+        ));
     }
     let events = profile_events_json(s);
     format!(
@@ -536,8 +545,14 @@ mod tests {
         let get = |k: &str| a.iter().find(|x| x["key"] == k).map(|x| x["value"].clone());
         assert_eq!(get("gen_ai.usage.input_tokens").unwrap()["intValue"], "12");
         assert_eq!(get("gen_ai.usage.output_tokens").unwrap()["intValue"], "34");
-        assert_eq!(get("gen_ai.provider.name").unwrap()["stringValue"], "anthropic");
-        assert_eq!(get("obsagent.llm.ttfb_ns").unwrap()["intValue"], "400000000");
+        assert_eq!(
+            get("gen_ai.provider.name").unwrap()["stringValue"],
+            "anthropic"
+        );
+        assert_eq!(
+            get("obsagent.llm.ttfb_ns").unwrap()["intValue"],
+            "400000000"
+        );
     }
 
     #[test]
@@ -620,10 +635,7 @@ mod tests {
     fn ids_are_deterministic() {
         let m = meta(42);
         assert_eq!(span_ids(m), span_ids(m));
-        let other = TraceMeta {
-            stream_id: 1,
-            ..m
-        };
+        let other = TraceMeta { stream_id: 1, ..m };
         assert_ne!(span_ids(m).0, span_ids(other).0);
     }
 
@@ -751,15 +763,43 @@ mod tests {
 
     #[test]
     fn traces_json_groups_resource_by_src() {
-        let a = build_span(meta(1), "frontend", "api", "GET", "/a", "http", 200, 1, None, None, None);
-        let b = build_span(meta(2), "api", "db", "GET", "/b", "http", 200, 1, None, None, None);
+        let a = build_span(
+            meta(1),
+            "frontend",
+            "api",
+            "GET",
+            "/a",
+            "http",
+            200,
+            1,
+            None,
+            None,
+            None,
+        );
+        let b = build_span(
+            meta(2),
+            "api",
+            "db",
+            "GET",
+            "/b",
+            "http",
+            200,
+            1,
+            None,
+            None,
+            None,
+        );
         let body = to_otlp_traces_json(&[a, b]);
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
         let rs = v["resourceSpans"].as_array().unwrap();
         assert_eq!(rs.len(), 2);
         let names: Vec<&str> = rs
             .iter()
-            .map(|r| r["resource"]["attributes"][0]["value"]["stringValue"].as_str().unwrap())
+            .map(|r| {
+                r["resource"]["attributes"][0]["value"]["stringValue"]
+                    .as_str()
+                    .unwrap()
+            })
             .collect();
         assert_eq!(names, vec!["frontend", "api"]);
     }

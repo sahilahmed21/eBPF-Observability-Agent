@@ -51,14 +51,9 @@ async fn main() {
         )
         .route(
             "/users/{id}",
-            get(|Path(id): Path<String>| async move {
-                (StatusCode::OK, format!("user {id}"))
-            }),
+            get(|Path(id): Path<String>| async move { (StatusCode::OK, format!("user {id}")) }),
         )
-        .route(
-            "/err",
-            get(|| async { StatusCode::INTERNAL_SERVER_ERROR }),
-        );
+        .route("/err", get(|| async { StatusCode::INTERNAL_SERVER_ERROR }));
 
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind");

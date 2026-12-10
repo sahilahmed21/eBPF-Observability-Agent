@@ -94,9 +94,7 @@ fn read_frame(stream: &mut TcpStream) -> Result<(u8, u8, u32), String> {
 
 fn once(port: u16, delay_ms: u64) -> Result<(), String> {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).map_err(|e| e.to_string())?;
-    stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
-        .ok();
+    stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
     let auth = format!("127.0.0.1:{port}");
     let path = b"/slow.Slow/Sleep";
     let mut open = PREFACE.to_vec();

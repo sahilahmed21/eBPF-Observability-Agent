@@ -224,10 +224,7 @@ mod tests {
         let addr = u32::from_ne_bytes([1, 1, 1, 1]);
         let port = 1u16.to_be();
         for i in 1..=100 {
-            agg.record(
-                &ev(EventKind::Connect, i * 1_000, 0, addr, port),
-                now,
-            );
+            agg.record(&ev(EventKind::Connect, i * 1_000, 0, addr, port), now);
         }
         let (_, row) = agg.rows(now).into_iter().next().unwrap();
         assert_eq!(row.count, 100);
