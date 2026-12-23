@@ -23,6 +23,7 @@ for name in (
     "http_client_requests_total",
     "tls_handshake_duration_milliseconds_bucket",
     "obsagent_events_dropped_total",
+    "obsagent_file_events_dropped_total",
     "obsagent_traces_sampled_total",
     "obsagent_traces_not_sampled_total",
     "obsagent_traces_dropped_total",

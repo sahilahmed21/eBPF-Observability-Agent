@@ -15,6 +15,7 @@ rewrites them to the **pinned** scrape series in the dashboard JSON:
 | `http.client.requests` | `http_client_requests_total` |
 | `tls.handshake.duration` (ms histogram) | `tls_handshake_duration_milliseconds_bucket` |
 | `obsagent.events_dropped` | `obsagent_events_dropped_total` |
+| `obsagent.file_events_dropped` | `obsagent_file_events_dropped_total` |
 | `obsagent.sample_n` (gauge) | `obsagent_sample_n` |
 | `obsagent.traces.sampled` | `obsagent_traces_sampled_total` |
 | `obsagent.traces.not_sampled` | `obsagent_traces_not_sampled_total` |

@@ -21,6 +21,7 @@ Use (b) only as a **small** sized buffer tuned for normal load, not as the prima
 - `SAMPLE_N` Array: auto `{1,2,4,8,16}` (double when `DROPS` increased in the last 1 s; halve after 30 s quiet) or pin `OBSAGENT_SAMPLE_N`.
 - Draw `KEEP_IO` once per `(tgid,fd)` at `SOCK_META` insert (connect/accept). I/O paths must not create a new `SOCK_META` key. All `SockIo` / `TlsIo` / `SockIoTimes` on that fd follow the bit. Skipping frames independently would unpair HTTP and desync HPACK.
 - Sample skip does **not** increment `DROPS`. `DROPS` remains reserve-fail only.
+- Lost `openat`/`execve` records (`OBSAGENT_FILEOPS`) count in `FILE_DROPS`, exported as `obsagent.file_events_dropped` and `file_drops=`. They do not raise `SAMPLE_N`: skipping connections cannot relieve file-event pressure. Both kinds still share the `EVENTS` ring, so a file flood can also cost HTTP events; those count in `DROPS` and do raise it.
 - Deny-list: `DENIED_TGID` skips probe work for the agent tgid + deny-list comms **before** prefix copy. Allow-only (`OBSAGENT_COMM_ALLOW`): `ALLOW_ONLY` + `ALLOWED_TGID` (default deny). Userspace `CommFilter` still runs.
 - `/proc` sweep is a separate task (not on the RingBuf drain tick). Numeric `/proc` names that are tids (status `Tgid:` ≠ pid) are not map keys.
 - `n ≤ 1` keeps all I/O. Never `% 0`.

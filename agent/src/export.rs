@@ -163,6 +163,16 @@ impl ExportHub {
         }
     }
 
+    pub fn set_file_events_dropped(&self, n: u64) {
+        if let Ok(mut g) = self.registry.lock() {
+            g.file_events_dropped = n;
+        }
+    }
+
+    pub fn file_events_dropped(&self) -> u64 {
+        self.registry.lock().map_or(0, |g| g.file_events_dropped)
+    }
+
     pub fn set_edge_count(&self, n: u64) {
         if let Ok(mut g) = self.registry.lock() {
             g.edge_count = n;
@@ -797,6 +807,29 @@ mod tests {
         assert_eq!(batch.len(), 1);
         assert_eq!(batch[0].handshake_ns, Some(3_000_000));
         assert_eq!(batch[0].name, "GET /kept");
+    }
+
+    #[test]
+    fn file_drops_are_exported_apart_from_http_drops() {
+        let hub = disabled_hub(1, true);
+        hub.set_file_events_dropped(7);
+        assert_eq!(hub.file_events_dropped(), 7);
+        let g = hub.registry.lock().unwrap();
+        assert_eq!(g.events_dropped, 0);
+        assert!(g.has_otlp_payload());
+        let v: serde_json::Value = serde_json::from_str(&g.to_otlp_json()).unwrap();
+        let metrics = v["resourceMetrics"][0]["scopeMetrics"][0]["metrics"]
+            .as_array()
+            .unwrap();
+        let value = |name: &str| {
+            let m = metrics.iter().find(|m| m["name"] == name).unwrap();
+            m["sum"]["dataPoints"][0]["asInt"]
+                .as_str()
+                .unwrap()
+                .to_string()
+        };
+        assert_eq!(value("obsagent.file_events_dropped"), "7");
+        assert_eq!(value("obsagent.events_dropped"), "0");
     }
 
     #[test]

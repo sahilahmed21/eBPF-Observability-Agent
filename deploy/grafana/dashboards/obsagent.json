@@ -68,6 +68,10 @@
           "legendFormat": "ringbuf"
         },
         {
+          "expr": "obsagent_file_events_dropped_total",
+          "legendFormat": "ringbuf_files"
+        },
+        {
           "expr": "obsagent_otlp_dropped_total",
           "legendFormat": "otlp"
         },

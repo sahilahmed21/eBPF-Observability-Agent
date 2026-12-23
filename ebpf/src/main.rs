@@ -82,6 +82,10 @@ static STACKS: RingBuf = RingBuf::with_byte_size(STACKS_RINGBUF_BYTES, 0);
 #[map]
 static DROPS: Array<u64> = Array::with_max_entries(1, 0);
 
+/// Lost `FileOpEvent`s. Separate from `DROPS`, which drives HTTP sampling.
+#[map]
+static FILE_DROPS: Array<u64> = Array::with_max_entries(1, 0);
+
 #[map]
 static STACK_DROPS: Array<u64> = Array::with_max_entries(1, 0);
 
@@ -260,6 +264,14 @@ fn mark_tls_fd(fd: i32) {
 
 fn bump_drop() {
     if let Some(ptr) = DROPS.get_ptr_mut(0) {
+        unsafe {
+            *ptr += 1;
+        }
+    }
+}
+
+fn bump_file_drop() {
+    if let Some(ptr) = FILE_DROPS.get_ptr_mut(0) {
         unsafe {
             *ptr += 1;
         }
@@ -600,7 +612,7 @@ fn emit_file_op(ctx: &TracePointContext, op: u8, filename_off: usize) -> Result<
         return Ok(());
     }
     let Some(mut slot) = EVENTS.reserve::<FileOpEvent>(0) else {
-        bump_drop();
+        bump_file_drop();
         return Ok(());
     };
     slot.write(*ev);

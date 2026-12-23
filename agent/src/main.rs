@@ -192,6 +192,9 @@ async fn main() -> anyhow::Result<()> {
 
     let events_map = ebpf.take_map("EVENTS").context("EVENTS map missing")?;
     let drops_map = ebpf.take_map("DROPS").context("DROPS map missing")?;
+    let file_drops_map = ebpf
+        .take_map("FILE_DROPS")
+        .context("FILE_DROPS map missing")?;
     let sock_meta_map = ebpf
         .take_map("SOCK_META")
         .context("SOCK_META map missing")?;
@@ -212,6 +215,7 @@ async fn main() -> anyhow::Result<()> {
 
     let ring = RingBuf::try_from(events_map)?;
     let drops: Array<MapData, u64> = Array::try_from(drops_map)?;
+    let file_drops: Array<MapData, u64> = Array::try_from(file_drops_map)?;
     let sock_meta: Arc<Mutex<AyaHashMap<MapData, u64, SockMeta>>> =
         Arc::new(Mutex::new(AyaHashMap::try_from(sock_meta_map)?));
     let inflight: Arc<Mutex<AyaHashMap<MapData, u64, u8>>> =
@@ -564,6 +568,9 @@ async fn main() -> anyhow::Result<()> {
                             quiet_ticks = q;
                             set_sample_n(&mut sample_n_map, auto_n, &export_rb);
                         }
+                    }
+                    if let Ok(v) = file_drops.get(&0, 0) {
+                        export_rb.set_file_events_dropped(v);
                     }
                     if let Ok(v) = tls_unmapped.get(&0, 0) {
                         *lock_mut(&unmapped_rb) = v;
@@ -1443,6 +1450,7 @@ async fn run_headless(
                     .load(std::sync::atomic::Ordering::Relaxed);
                 let otlp = if export.enabled() { "on" } else { "off" };
                 let sample_n = export.bpf_sample_n();
+                let file_drops = export.file_events_dropped();
                 let prof_hit = export.profile_join_hits.load(Ordering::Relaxed);
                 let prof_miss = export.profile_join_miss.load(Ordering::Relaxed);
                 let (prof_ing, prof_store_drop) = if lock_mut(&profile_store).config().enabled {
@@ -1452,7 +1460,7 @@ async fn run_headless(
                     (0, 0)
                 };
                 println!(
-                    "events_60s={tcp_total} tcp_60s={tcp_total} http_60s={http_total} sockio={sockio} tlsio={tlsio} socktimes={socktimes} denied={denied} reasm={reasm} h2_conns={} h2_xchg={} h2_drop={} h2_nopath={} h2_hreq={} h2_hresp={} h2_unpair={} h2_desync={} join_hit={join_hit} join_miss={join_miss} join_fb={join_fb} join={join_pct:.0}% hs={hs} hs_p50={hs_p50} tls_unmapped={unmapped} drops={drops} sample_n={sample_n} prof_hit={prof_hit} prof_miss={prof_miss} prof_ing={prof_ing} prof_store_drop={prof_store_drop} edges={edges} otlp={otlp} otlp_ok={export_ok} otlp_drop={export_drop} trace_s={trace_s} trace_ns={trace_ns} trace_drop={trace_drop} trace_fail={trace_fail}",
+                    "events_60s={tcp_total} tcp_60s={tcp_total} http_60s={http_total} sockio={sockio} tlsio={tlsio} socktimes={socktimes} denied={denied} reasm={reasm} h2_conns={} h2_xchg={} h2_drop={} h2_nopath={} h2_hreq={} h2_hresp={} h2_unpair={} h2_desync={} join_hit={join_hit} join_miss={join_miss} join_fb={join_fb} join={join_pct:.0}% hs={hs} hs_p50={hs_p50} tls_unmapped={unmapped} drops={drops} sample_n={sample_n} file_drops={file_drops} prof_hit={prof_hit} prof_miss={prof_miss} prof_ing={prof_ing} prof_store_drop={prof_store_drop} edges={edges} otlp={otlp} otlp_ok={export_ok} otlp_drop={export_drop} trace_s={trace_s} trace_ns={trace_ns} trace_drop={trace_drop} trace_fail={trace_fail}",
                     h2s.conn_count, h2s.exchanges, h2s.dropped_streams, h2s.missing_path, h2s.headers_req, h2s.headers_resp, h2s.unpaired_status, h2s.desync
                 );
                 let _ = std::io::Write::flush(&mut std::io::stdout());

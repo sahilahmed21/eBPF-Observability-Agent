@@ -97,6 +97,8 @@ pub struct MetricsRegistry {
     start_unix_nano: u128,
     /// Agent self-metrics (updated by callers).
     pub events_dropped: u64,
+    /// Lost openat/execve events; kept apart because `events_dropped` drives sampling.
+    pub file_events_dropped: u64,
     pub otlp_dropped: u64,
     pub otlp_flushes_ok: u64,
     pub edge_count: u64,
@@ -124,6 +126,7 @@ impl MetricsRegistry {
             overflow_count: 0,
             start_unix_nano: now_unix_nano(),
             events_dropped: 0,
+            file_events_dropped: 0,
             otlp_dropped: 0,
             otlp_flushes_ok: 0,
             edge_count: 0,
@@ -185,6 +188,7 @@ impl MetricsRegistry {
     pub fn has_otlp_payload(&self) -> bool {
         self.total_requests() > 0
             || self.events_dropped > 0
+            || self.file_events_dropped > 0
             || self.tls_unmapped > 0
             || self.traces_sampled > 0
             || self.traces_not_sampled > 0
@@ -279,6 +283,10 @@ impl MetricsRegistry {
         metrics.push(format!(
             r#"{{"name":"obsagent.events_dropped","unit":"1","sum":{{"aggregationTemporality":2,"isMonotonic":true,"dataPoints":[{{"startTimeUnixNano":"{start}","timeUnixNano":"{ts}","asInt":"{}"}}]}}}}"#,
             self.events_dropped
+        ));
+        metrics.push(format!(
+            r#"{{"name":"obsagent.file_events_dropped","unit":"1","sum":{{"aggregationTemporality":2,"isMonotonic":true,"dataPoints":[{{"startTimeUnixNano":"{start}","timeUnixNano":"{ts}","asInt":"{}"}}]}}}}"#,
+            self.file_events_dropped
         ));
         metrics.push(format!(
             r#"{{"name":"obsagent.tls_unmapped","unit":"1","sum":{{"aggregationTemporality":2,"isMonotonic":true,"dataPoints":[{{"startTimeUnixNano":"{start}","timeUnixNano":"{ts}","asInt":"{}"}}]}}}}"#,
