@@ -62,9 +62,26 @@ Measured on WSL2, loopback, no k3s; kernel 6.6 (November 2026) unless a row says
 | Loss behaviour | unit test over replay: drop 0/10/50% of records | exchanges recovered = exchanges whose request and response records both survive |
 | Streamed LLM calls (SSE, HTTP/1.1) | `scripts/llm-gate-repeat.sh` (runs `scripts/correctness-llm.sh` 10 × 30 calls vs client-side timing), kernel 6.18 | **all 30 calls captured and within the 5% tolerance in 4 of 10 runs.** Five runs missed 13-17 calls each with ring-buffer drops (84-287); one run had a TTFB error of 5.9%. In the 5 runs with every call captured: per-call TTFB error p50 0.35%, max 5.9%; total p50 0.13%, max 1.1%; token counts exact (`results/phase-1/llm/summary.txt`). An earlier single run reported 0.14% / 0.05%; exported as OTLP `chat` client spans with `gen_ai.usage.*_tokens` (unit-tested, not yet checked against a live collector) |
 | Policy audit (detection only) | `scripts/correctness-policy.sh`, `OBSAGENT_FILEOPS=1 OBSAGENT_POLICY=<rules>` | 5/5 canary violations detected, 0 unexpected, 5 benign scenarios |
-| Unit tests | `./scripts/wsl-run.sh test-common` and `test-agent`, kernel 6.18 | 22 + 191 pass (`results/phase-0/`) |
+| Unit tests | `./scripts/wsl-run.sh test-common` and `test-agent`, kernel 6.18 | 22 + 192 pass |
 
 Scope notes: LLM capture works on HTTP/1.1 chunked SSE over cleartext sockets and over OpenSSL for clients whose SSL object is bound to a socket; it did **not** capture an asyncio (`httpx`) TLS client, whose memory BIO has no socket fd. On one host the upstream server's own view of the same call also appears as a second, shorter span. A cross-check against the Atlas gateway's records (30 of 30 calls joined, tokens exact where present) is in [`docs/atlas-crosscheck.md`](docs/atlas-crosscheck.md). The capture sees only the first 256 B of each read, so a cut-off usage object gives `None`, never `0`. The policy audit has 5 labeled scenarios, deny-prefix/deny-basename rules only, and no process-tree scoping; the `openat`/`execve` probes fire for every captured process and cost about 1.8 µs per `open` plus agent CPU (a 1.2 M-open loop ran about 44% longer than with the agent without them), so scope them with `OBSAGENT_COMM_ALLOW`; details in `docs/overhead.md`.
+
+## Test receipts and a merge gate: `obs`
+
+A second program in this repo. `obs` runs a test, records every repo file its result depended on, and writes a receipt.
+While those files are unchanged, the result still holds and the test need not run again. A merge gate uses receipts to
+skip tests; any lost event makes a receipt void, never wrong. Details and all measurements:
+[`docs/architecture/merge-receipts.md`](docs/architecture/merge-receipts.md).
+
+| Question | Measured (2026-12-23, WSL2 kernel 6.18) |
+|---|---|
+| Do receipts miss inputs? | 3,262 audits on 6 repos (Python, Node.js, Rust), 0 misses; planted misses noticed 321 of 321 times |
+| What does reuse save? | 40 real commits each: **72.3% fewer** test-file runs on OpenTelemetry Python, **26.5%** on Click |
+| Did the gate skip a test that then failed? | **Yes: 4 of 125 failures** in full runs of OpenTelemetry, 0 on Click. All 4 are one test with a 2-second limit that also fails at random under load. The goal was 0, so it was **not met** |
+| Does the gate survive crashes? | Killed at every step and at random moments, 51 of 51 cases pass |
+
+It needs root, `bwrap` and cgroup v2, and has run on one kernel only. Whoever can write to the gate's clone or read its
+secret can merge anything, so do not use it in production without a security review.
 
 ---
 
@@ -159,13 +176,16 @@ sudo OBSAGENT_HEADLESS=1 RUST_LOG=info \
 ## Repository layout
 
 ```
-agent/          # Userspace binary (drain, correlate, OTLP)
-ebpf/           # eBPF programs + maps
+agent/          # obsagent: userspace binary (drain, correlate, OTLP)
+ebpf/           # its eBPF programs + maps
+obs/            # obs: test receipts, auditor and merge gate
+obs-ebpf/       # its eBPF programs
 common/         # Shared #[repr(C)] event ABI
 testdata/       # Deterministic HTTP / gRPC / writev probes
 deploy/         # Dockerfile + DaemonSet / RBAC / collector
 demos/          # Microservices manifest for the named-edge demo
 scripts/        # Smoke, correctness, overhead, e2e helpers
+results/        # Raw outputs behind the measured numbers
 docs/           # Architecture notes, overhead table, security
 ```
 

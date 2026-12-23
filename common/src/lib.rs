@@ -16,6 +16,8 @@
 
 #![no_std]
 
+pub mod record;
+
 /// RingBuf byte size (Phase 1 Q8). Must be a power of two.
 pub const EVENTS_RINGBUF_BYTES: u32 = 256 * 1024;
 

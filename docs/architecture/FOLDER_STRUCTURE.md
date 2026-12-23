@@ -1,11 +1,11 @@
 # Folder structure (detailed)
 
-This document explains **why** each directory exists and what belongs in it. Placeholder `mod.rs` / `README.md` files mark modules before Phase 0 code lands.
+This document explains **why** each directory exists and what belongs in it.
 
 ## Workspace crates
 
 ```
-Cargo.toml          # [workspace] members = agent, ebpf, common, xtask, demos/*
+Cargo.toml          # [workspace] members: agent, ebpf, obs, obs-ebpf, common, testdata/*
 rust-toolchain.toml # channel pins + components
 ```
 
@@ -15,9 +15,8 @@ Shared between eBPF (no_std) and userspace (std).
 
 | Path | Purpose |
 |------|---------|
-| `src/lib.rs` | Crate root; feature flags if needed (`user` vs `ebpf`) |
-| `src/events.rs` | RingBuf event structs, `EventKind`, max prefix sizes |
-| `src/keys.rs` | HashMap key types (`PidTgid`, `SockKey`) |
+| `src/lib.rs` | `obsagent`: event structs, `EventKind`, map keys and sizes |
+| `src/record.rs` | `obs`: record layout |
 
 **Rules:** only `#[repr(C)]` plain data; no heap; sizes must match on both sides; bump an explicit schema version when layouts change.
 
@@ -25,14 +24,9 @@ Shared between eBPF (no_std) and userspace (std).
 
 Compiled to `bpfel-unknown-none` (or `bpfeb-*` on big-endian — we target little-endian first).
 
-| Path | Phase | Purpose |
-|------|-------|---------|
-| `src/main.rs` | 0 | Program license, module wiring |
-| `src/connect.rs` | 1 | connect/accept enter/exit |
-| `src/socket.rs` | 1 | CO-RE sock field helpers |
-| `src/http_capture.rs` | 2 | bounded read/write capture |
-| `src/tls.rs` | 3 | SSL_read/SSL_write uprobes |
-| `src/maps.rs` | 1 | map declarations (HashMap, RingBuf, counters) |
+| Path | Purpose |
+|------|---------|
+| `src/main.rs` | All programs and maps |
 
 **Rules:** no unbounded loops; use helpers for all pointer reads; keep stack tiny; put large buffers in per-CPU arrays / map values, not on the BPF stack.
 
@@ -42,28 +36,26 @@ Userspace binary that loads BPF and serves CLI / export.
 
 | Path | Purpose |
 |------|---------|
-| `src/main.rs` | CLI args, runtime bootstrap |
-| `src/loader.rs` | `Ebpf::load`, attach probes, resolve libssl |
-| `src/consumer/` | Tokio RingBuf reader, batching |
-| `src/correlation/` | Per-socket FSM (Phase 2); TlsIo feeds same SM in Phase 3 |
-| `src/http/` | `httparse`, path normalization |
-| `src/hist/` | Rolling histograms |
-| `src/identity/` | `/proc` cgroup → container/pod |
-| `src/service_map/` | Adjacency graph |
-| `src/redaction/` | Header/secret scrubbing |
-| `src/otel/` | OTLP export |
-| `src/dashboard/` | Ratatui UI |
-| `src/reassemble.rs` | Phase 6 — 8 KiB per-fd buffer |
-| `src/filter.rs` | Phase 6 — comm allow/deny; Phase 11 fills `DENIED_TGID` or `ALLOWED_TGID` |
-| `src/sample.rs` | Phase 11 — BPF SAMPLE_N auto/pin policy |
-| `src/h2/` | Phase 7 — frames, HPACK subset, stream FSM |
-| `src/dual_plane.rs` | Phase 8 — TlsIo content × SockIoTimes |
-| `src/trace_export.rs` | Phase 9 — OTLP `/v1/traces` JSON |
-| `src/profile.rs` | Phase 12 — stack join (off by default) |
+| `src/main.rs` | Settings, load and attach, main loop |
+| `src/decode.rs`, `src/ingest.rs`, `src/evlog.rs`, `src/replay.rs` | RingBuf records to events; record and replay them without root |
+| `src/correlate.rs`, `src/reassemble.rs` | Per-connection state machine; 8 KiB buffer per fd |
+| `src/http.rs`, `src/h2/`, `src/llm.rs` | HTTP/1.1, HTTP/2 with HPACK, streamed LLM calls |
+| `src/dual_plane.rs` | TLS content joined with wire times |
+| `src/agg.rs`, `src/http_agg.rs`, `src/metrics_registry.rs` | Latency histograms and counters |
+| `src/identity.rs`, `src/cgroup_index.rs`, `src/k8s_index.rs`, `src/peer_cache.rs`, `src/service_map.rs` | Process to pod and service; edges |
+| `src/filter.rs`, `src/sample.rs` | Which processes to watch; sampling under pressure |
+| `src/policy.rs` | File and exec policy audit (detection only) |
+| `src/profile.rs`, `src/stack_decode.rs`, `src/symbolize.rs` | CPU stacks on slow spans (off by default) |
+| `src/export.rs`, `src/trace_export.rs` | OTLP metrics and traces |
+
+### `obs/`, `obs-ebpf/`
+
+Test receipts: a recorder that runs one command and lists the files its result depended on. Separate binary and
+eBPF object, because it may not lose events. Also the auditor that tests receipts and a merge gate that uses them. See [merge-receipts.md](merge-receipts.md).
 
 ### `xtask/`
 
-Build orchestration (compile eBPF with nightly, then userspace). Keeps `cargo build` ergonomics close to Aya’s recommended workflow.
+Stub, not part of the workspace. `agent/build.rs` and `obs/build.rs` compile the eBPF crates.
 
 ### `demos/`
 
@@ -91,10 +83,12 @@ Local targets for Milestone 1–4 validation. Not production code.
 | `architecture/` | Stable design docs (this folder) |
 | `design-notes/` | Interview-depth writeups |
 | `verifier-rejection-log.md` | Append-only scar log |
-| `overhead-measurements.md` | Numbers per phase |
-| `phases/` | Phase checklists + implementation plans (0–12) + [VISION-95.md](../phases/VISION-95.md) |
-| `testing/` | TDD evidence per phase |
-| `handoff/` | Session notes; [SESSION-VISION-95.md](../handoff/SESSION-VISION-95.md) claim lock |
+| `overhead.md` | Measured overhead |
+| `handoff/artifacts/` | Dashboard images and gate outputs |
+
+### `results/`
+
+Raw outputs behind measured numbers, one folder per measurement round.
 
 ### `scripts/`
 

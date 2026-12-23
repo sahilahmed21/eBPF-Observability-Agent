@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["agent", "common", "ebpf", "testdata/latency-server", "testdata/http-probe", "testdata/writev-server", "testdata/grpc-slow"]
-# `ebpf` is excluded from the defaults: it only builds for bpfel-unknown-none, never the host.
-# `cargo build --workspace` would try to build it for the host and fail.
-default-members = ["agent", "common"]
+members = ["agent", "common", "ebpf", "obs", "obs-ebpf", "testdata/latency-server", "testdata/http-probe", "testdata/writev-server", "testdata/grpc-slow"]
+# `ebpf` and `obs-ebpf` are excluded from the defaults: they only build for bpfel-unknown-none, never the host.
+# `cargo build --workspace` would try to build them for the host and fail.
+default-members = ["agent", "common", "obs"]
 
 [workspace.package]
 license = "MIT OR Apache-2.0"
@@ -26,12 +26,18 @@ libc = { version = "0.2.159", default-features = false }
 log = { version = "0.4.22", default-features = false }
 ratatui = { version = "0.29", default-features = false }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sha2 = { version = "0.11", default-features = false }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 tokio = { version = "1.40.0", default-features = false }
 which = { version = "6.0.0", default-features = false }
 
 # BTF and line info must survive into the BPF object: aya-log and CO-RE both need it.
 [profile.release.package.obsagent-ebpf]
+debug = 2
+codegen-units = 1
+strip = false
+
+[profile.release.package.obs-ebpf]
 debug = 2
 codegen-units = 1
 strip = false

@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      # agent/build.rs compiles the eBPF crate with nightly -Z build-std.
+      # agent/build.rs and obs/build.rs compile their eBPF crates with nightly -Z build-std.
       - run: rustup toolchain install nightly --profile minimal --component rust-src
       - run: sudo apt-get update && sudo apt-get install -y clang llvm pkg-config
       # Prebuilt musl binary: `cargo install bpf-linker` fails here (cannot find libLLVM).
@@ -24,3 +24,4 @@ jobs:
       # .cargo/config.toml sets runner="sudo -E" for BPF loads; unit tests must not use it.
       - run: cargo test -p obsagent-common --features user --config 'target."cfg(all())".runner="env"'
       - run: cargo test -p obsagent --config 'target."cfg(all())".runner="env"'
+      - run: cargo test -p obs --config 'target."cfg(all())".runner="env"'
