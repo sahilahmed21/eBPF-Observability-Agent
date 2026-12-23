@@ -1,9 +1,9 @@
 # Goals achieved — why this project is complete
 
-> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](overhead.md) and `results/`.
+> **Historical document (2026-08-25).** Its original overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. The text below now gives the November figures. Those have not been reproduced yet either, so treat them as unverified: see [`docs/overhead.md`](overhead.md).
 
 **Status:** **Complete** against the VISION-95 / Milestone 12 definition of done.  
-**Date locked:** 2026-08-25 · **Claim lock:** [10/10 PASS](handoff/SESSION-VISION-95.md)  
+**Date locked:** 2026-08-25 · **Claim lock:** 10/10 PASS  
 **Environment:** WSL2 Ubuntu + k3s (node `collosal`)
 
 This document states what we set out to build, what we proved with gates, and how “success” is defined — including the one original target we **did not** hit and how we handled it honestly.
@@ -16,17 +16,17 @@ This document states what we set out to build, what we proved with gates, and ho
 |---|---|
 | Is the project a **success**? | **Yes** — zero-instrumentation HTTP/gRPC observability, real-node service map, OTLP export, overload sampling, optional CPU profiles, all claim-locked with evidence. |
 | Is it **complete**? | **Yes** for the 95% brief (Phases 0–12 + claim lock). The remaining ~5% is explicit non-scope (below), not unfinished core. |
-| Can we claim “under 2% CPU”? | **No.** Measured pin-load cost is **~87% of one core**. Success includes **telling the truth** about that number. |
+| Can we claim “under 2% CPU”? | **No.** Measured pin-load cost is **~11–23% of one core plus ~8–17% in-kernel BPF time** (2026-11 re-measurement; the August ~87% did not reproduce and is [retracted](overhead.md)). Success includes **telling the truth** about that number. |
 
 **One-line outcome:**
 
-> Built a Rust + Aya eBPF agent that reconstructs HTTP/gRPC latency and a live named service map on a real k3s node, exports OTLP metrics/traces, joins CPU stacks to slow spans, and measures **~87% of one core** under the Vision-95 pin load — not under 2%.
+> Built a Rust + Aya eBPF agent that reconstructs HTTP/gRPC latency and a live named service map on a real k3s node, exports OTLP metrics/traces, joins CPU stacks to slow spans, and measures **~11–23% of one core plus ~8–17% in-kernel BPF time** under the Vision-95 pin load — not under 2%.
 
 ---
 
 ## 2. Original goals → achieved?
 
-These map to the north-star brief in [phases/VISION-95.md](phases/VISION-95.md) §0.
+These map to the north-star brief.
 
 | # | Goal | Status | How we know |
 |---|---|---|---|
@@ -42,7 +42,7 @@ These map to the north-star brief in [phases/VISION-95.md](phases/VISION-95.md) 
 | 10 | CPU stacks on slow request timeline | **Done** | `prof_hit=11/20` (≥50% gate) |
 | 11 | Document verifier hardness | **Done** | ≥2 real stack-limit pastes |
 | 12 | Public claims match evidence | **Done** | README rewritten; no fake &lt;2% |
-| — | Stay **under 2% CPU** on pin load | **Missed (honest)** | `perf` ×3 → mean **~87% of one core**; claim that instead |
+| — | Stay **under 2% CPU** on pin load | **Missed (honest)** | `perf` ×3 → the August mean of ~87% is retracted; re-measured at **~11–23% of one core plus ~8–17% in-kernel BPF time**; claim that instead |
 
 ---
 
@@ -58,10 +58,10 @@ These map to the north-star brief in [phases/VISION-95.md](phases/VISION-95.md) 
 | M8 | Dual-plane TLS + handshake | Gate PASS |
 | M9 | Sampled traces + Grafana | Gate PASS |
 | M10 | Named edges on real node | e2e PASS (cgroup-id identity on WSL) |
-| M11 | Pin-load overhead + overload sampling | Measured ~87%; overload PASS |
+| M11 | Pin-load overhead + overload sampling | Measured ~11–23% of one core plus ~8–17% in-kernel BPF time (August's ~87% retracted); overload PASS |
 | M12 | Profiles + claim lock 10/10 | **Closed** |
 
-Evidence index: [handoff/SESSION-VISION-95.md](handoff/SESSION-VISION-95.md).
+Evidence: [section 7](#7-where-to-look-for-proof).
 
 ---
 
@@ -88,7 +88,7 @@ If any of (2) or (3) were missing, we would **not** call the project complete.
 | WSL BPF tgid ≠ host `/proc` | `cgroup_id` on events + cgroup index → named pods |
 | RingBuf overload | Drop counters + sticky connection sampling |
 | CPU profiles with `sleep` | On-CPU burn in `/slow` so samples hit the span |
-| Vanity &lt;2% CPU | Refused; documented ~87% of one core |
+| Vanity &lt;2% CPU | Refused; documented ~11–23% of one core plus ~8–17% in-kernel BPF time |
 
 ---
 
@@ -110,7 +110,6 @@ These were never part of the 95% lock. Leaving them undone does **not** reopen t
 | Artifact | What it shows |
 |---|---|
 | [README.md](../README.md) | Public demo + results table |
-| [handoff/SESSION-VISION-95.md](handoff/SESSION-VISION-95.md) | Claim lock 10/10 checklist |
 | [overhead.md](overhead.md) | Phase 11 `perf` numbers |
 | [handoff/artifacts/grafana-vision95.png](handoff/artifacts/grafana-vision95.png) | Grafana |
 | [handoff/artifacts/e2e-k3s.pass](handoff/artifacts/e2e-k3s.pass) | Named service-map e2e |

@@ -31,7 +31,7 @@ No decryption on our side. Prefix length = **256 B** (same as Phase 2).
 
 ## Correlation (M3)
 
-See [correlation.md](correlation.md) and [phase-3-implementation-plan.md](../phases/phase-3-implementation-plan.md):
+See [correlation.md](correlation.md):
 
 ```text
 SSL_set_fd → SSL*→fd → SSL_read/write → TlsIo → existing (tgid,fd) correlator

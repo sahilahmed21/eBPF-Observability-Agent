@@ -26,9 +26,7 @@ Self-signed HTTPS fixtures (Phase 3 Q9):
 | `https-probe.py` | stdlib `ssl` client — same CLI shape as `http-probe` |
 
 Must **not** use rustls. CPython on this host imports `SSL_write_ex` / `SSL_read_ex` + `SSL_set_fd`
-(see Phase 3 TDD evidence). Generate certs in smoke/correctness scripts via `openssl req -x509`.
-
-See [phase-3-implementation-plan.md](../phases/phase-3-implementation-plan.md) Q9.
+(seen with `scripts/debug-ssl-symbols.sh`). Generate certs in smoke/correctness scripts via `openssl req -x509`.
 
 ## grpc-slow (Phase 7)
 
@@ -43,5 +41,3 @@ Needs vendored `protoc` via `protoc-bin-vendored` (no host `protoc` required).
 ## h2-tls (Phase 7)
 
 `h2-tls-server.py` / `h2-tls-probe.py` — stdlib `ssl` ALPN `h2`, hand-rolled frames, **libssl not rustls**.
-
-See [phase-3-implementation-plan.md](../phases/phase-3-implementation-plan.md) Q9.

@@ -2,7 +2,6 @@
 # Milestone 0 gate: the kprobe loads, logs, and unloads without leaking.
 #
 # Run from the repo root, on the Linux target, after `scripts/preflight.sh` passes.
-# See docs/phases/phase-0-implementation-plan.md
 set -euo pipefail
 
 BIN="${CARGO_TARGET_DIR:-target}/release/obsagent"

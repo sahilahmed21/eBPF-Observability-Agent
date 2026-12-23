@@ -1,10 +1,10 @@
 # Roadmap & phase checklist
 
-> **Historical document (2026-08-25), kept as written.** Its overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. Current measurements and how to rerun them: [`docs/overhead.md`](overhead.md) and `results/`.
+> **Historical document (2026-08-25).** Its original overhead figure (~87% of one core) was **retracted on 2026-11-10**: it could not be reproduced and no cause was found. The text below now gives the November figures. Those have not been reproduced yet either, so treat them as unverified: see [`docs/overhead.md`](overhead.md).
 
-Use this as the execution checklist. Update status as milestones land.
+What was built, phase by phase. The detailed plans and session logs were removed in December 2026; git history has them.
 
-## Phase 0 — Foundations (next)
+## Phase 0 — Foundations
 
 - [x] Confirm BTF: `/sys/kernel/btf/vmlinux` exists on the primary dev host
 - [x] Install stable + nightly (`rust-src`), `bpf-linker`
@@ -36,8 +36,6 @@ Use this as the execution checklist. Update status as milestones land.
 
 ## Phase 3 — TLS interception (OpenSSL HTTPS)
 
-Plan: [phases/phase-3-implementation-plan.md](phases/phase-3-implementation-plan.md) (Q1–Q12 locked; Q13–Q15 filled).
-
 - [x] Try-attach `libssl.so.3` / `libssl.so.1.1` (soft-fail; cleartext must keep working)
 - [x] Uprobes: `SSL_set_fd` (+ rfd/wfd), `SSL_write`/`SSL_read` + `_ex` enter-stash / exit-emit
 - [x] `TlsIo` → existing `(tgid,fd)` correlator (TLS-only latency — **no** dual-plane wire merge)
@@ -47,8 +45,6 @@ Plan: [phases/phase-3-implementation-plan.md](phases/phase-3-implementation-plan
 - [x] **Milestone 3** complete
 
 ## Phase 4 — Production grade
-
-Plan: [phases/phase-4-implementation-plan.md](phases/phase-4-implementation-plan.md).
 
 - [x] Service map graph in memory
 - [x] PID → cgroup → container → pod/namespace identity
@@ -60,8 +56,6 @@ Plan: [phases/phase-4-implementation-plan.md](phases/phase-4-implementation-plan
 
 ## Phase 5 — Production hardening
 
-Plan: [phases/phase-5-implementation-plan.md](phases/phase-5-implementation-plan.md).
-
 - [x] Cumulative OTLP histograms (replace gauge-per-sample)
 - [x] Agent self-metrics + label/peer hygiene
 - [x] Grafana dashboard JSON
@@ -70,15 +64,11 @@ Plan: [phases/phase-5-implementation-plan.md](phases/phase-5-implementation-plan
 
 ## Original vision → 95% (Phases 6–12)
 
-Phases 0–5 are the **demo**. Phases 6–12 claim lock is **10/10** (2026-08-25). Speak the resume sentence with **~87% of one core** — never &lt;2%.
+Phases 0–5 are the **demo**. Phases 6–12 claim lock is **10/10** (2026-08-25). Speak the resume sentence with **~11–23% of one core plus ~8–17% in-kernel BPF time** (2026-11 re-measurement; the August ~87% is retracted, see [overhead.md](overhead.md)) — never &lt;2%.
 
-North star + Qs: [phases/VISION-95.md](phases/VISION-95.md). Stretch S1/S2 are absorbed into Phases 7 and 12.
-
-**Implement in order. Each phase has checklist + implementation plan + TDD file.**
+Stretch S1/S2 are absorbed into Phases 7 and 12.
 
 ### Phase 6 — Capture completeness
-
-Checklist: [phases/phase-6.md](phases/phase-6.md) · Plan: [phases/phase-6-implementation-plan.md](phases/phase-6-implementation-plan.md)
 
 - [x] `readv` / `writev` / `sendmsg` / `recvmsg` (first iovec, 256 B)
 - [x] Userspace reassembly (8 KiB / 60 s) + split-header gate
@@ -88,8 +78,6 @@ Checklist: [phases/phase-6.md](phases/phase-6.md) · Plan: [phases/phase-6-imple
 
 ### Phase 7 — HTTP/2 + gRPC
 
-Checklist: [phases/phase-7.md](phases/phase-7.md) · Plan: [phases/phase-7-implementation-plan.md](phases/phase-7-implementation-plan.md)
-
 - [x] Hand-rolled frame parser + `(tgid, fd, stream_id)` correlator
 - [x] HPACK static+Huffman for `:method` / `:path` / `:status`
 - [x] Cleartext h2c gRPC `/slow` correctness (p50 band)
@@ -97,8 +85,6 @@ Checklist: [phases/phase-7.md](phases/phase-7.md) · Plan: [phases/phase-7-imple
 - [x] **Milestone 7**
 
 ### Phase 8 — Dual-plane TLS + handshake (original v3)
-
-Checklist: [phases/phase-8.md](phases/phase-8.md) · Plan: [phases/phase-8-implementation-plan.md](phases/phase-8-implementation-plan.md)
 
 - [x] Timing-only sock events on TLS fds; content stays `TlsIo`
 - [x] Join window; content p50 gate + join rate
@@ -108,16 +94,12 @@ Checklist: [phases/phase-8.md](phases/phase-8.md) · Plan: [phases/phase-8-imple
 
 ### Phase 9 — OTLP traces + Grafana
 
-Checklist: [phases/phase-9.md](phases/phase-9.md) · Plan: [phases/phase-9-implementation-plan.md](phases/phase-9-implementation-plan.md)
-
 - [x] Sampled OTLP spans from exchanges
 - [x] Collector `/v1/traces` 2xx (`smoke9`)
 - [x] Grafana queries match exported stems (live screenshot is handoff, not CI)
 - [x] **Milestone 9** (smoke9 + live PNG `docs/handoff/artifacts/grafana-vision95.png` 2026-08-25)
 
 ### Phase 10 — Real-node service map
-
-Checklist: [phases/phase-10.md](phases/phase-10.md) · Plan: [phases/phase-10-implementation-plan.md](phases/phase-10-implementation-plan.md)
 
 - [x] ClusterIP → Service `ns/name` (unit; not EndpointSlice)
 - [x] VM/k3s (or equivalent): BPF tgid ∈ mounted `/proc` **or** cgroup-id identity (WSL)
@@ -126,22 +108,18 @@ Checklist: [phases/phase-10.md](phases/phase-10.md) · Plan: [phases/phase-10-im
 
 ### Phase 11 — Overhead + sampling
 
-Checklist: [phases/phase-11.md](phases/phase-11.md) · Plan: [phases/phase-11-implementation-plan.md](phases/phase-11-implementation-plan.md)
-
 - [x] Pinned load: 500 RPS HTTP/1.1 + 200 RPS h2/gRPC, `perf stat`, 3 runs (WSL2 k3s 2026-08-25; ClusterIP + `api`×3)
 - [x] In-kernel 1/N sampling when drops &gt; 0 — overload gate: `sample_n=2`, `drops=68068`
-- [x] **&lt;2% of one core** on that load **or** fail the wording → **failed wording**: mean **~87%** of one core (`docs/overhead.md`)
+- [x] **&lt;2% of one core** on that load **or** fail the wording → **failed wording**: August's ~87% did not reproduce and is retracted; re-measured at **~11–23% of one core plus ~8–17% in-kernel BPF time** (`docs/overhead.md`)
 - [x] **Milestone 11** (measured; claim must not say under 2%)
 
 ### Phase 12 — CPU profiles + claim lock
 
-Checklist: [phases/phase-12.md](phases/phase-12.md) · Plan: [phases/phase-12-implementation-plan.md](phases/phase-12-implementation-plan.md)
-
 - [x] 99 Hz `perf_event` + blazesym; join stacks to slow spans
 - [x] `/slow` named-function hit rate documented (`prof_hit=11/20`)
 - [x] Verifier log ≥ 2 real pastes
-- [x] README / resume sentence rewritten to proven claims (~87% of one core)
-- [x] **Milestone 12 — 95% claim lock** (`docs/handoff/SESSION-VISION-95.md`) **10/10**
+- [x] README / resume sentence rewritten to proven claims (now ~11–23% of one core plus ~8–17% in-kernel BPF time; the August ~87% is retracted)
+- [x] **Milestone 12 — 95% claim lock** **10/10**
 
 ## Interview prep checklist
 
@@ -152,5 +130,5 @@ Interview pack lives **local-only** under `docs/interview/` (gitignored; not on 
 - [ ] TLS security tradeoff spoken without prompting
 - [ ] RingBuf drop-counter policy explained with rationale
 - [ ] Kind-in-Docker PID/`unknown` labeled; OTLP 400 scar (JSON + `bucketCounts`); k3s named edge
-- [x] Never claim &lt;2% CPU — use **~87% of one core**; HTTP/2/gRPC **are** claim-locked
+- [x] Never claim &lt;2% CPU — use **~11–23% of one core plus ~8–17% in-kernel BPF time**, not the retracted ~87%; HTTP/2/gRPC **are** claim-locked
 - [ ] Rust: `no_std` ABI, `Arc<Mutex<Correlator>>`, drain vs export `.await`, `decode.rs` unsafe ritual (not “I don’t know Rust”)

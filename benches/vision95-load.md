@@ -3,8 +3,6 @@
 **Do not run this as a 2% proof until Milestone 10** (real node) and Phases 7–8 probes exist.
 Profiles off (`OBSAGENT_PROFILE` unset).
 
-Pinned in [phase-11-implementation-plan.md](../docs/phases/phase-11-implementation-plan.md) P11-Q1 / P11-Q9.
-
 | Stream | Rate | Duration | Notes |
 |---|---|---|---|
 | HTTP/1.1 | **500 RPS** | 60 s | vegeta `-http2=false`; demo `api` or `HTTP_URL` |

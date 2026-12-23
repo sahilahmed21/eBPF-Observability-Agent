@@ -2,7 +2,7 @@
 
 **Audience:** you (or another agent) picking this up cold and needing *everything*: what it is, what exists on disk, how bytes move from syscall → metric, and what is intentionally unfinished.
 
-**Status as of 2026-08-10/11:** Phases **0–3** implemented. Phase 3 base committed (`49e7af5`); post-review fixes (client-only TLS pairing, inode dedupe, `SSL_free`/`FD_SSL`, separate `_ex` pending map) may still be dirty — see [`docs/handoff/SESSION-2026-08-10-phase-3.md`](../handoff/SESSION-2026-08-10-phase-3.md).
+**Historical document (August 2026).** It describes Phases 0–3 only. Phases 4–12, the agent observability additions and `obs` came later: see the [README](../../README.md), [ROADMAP](../ROADMAP.md) and [merge receipts](merge-receipts.md).
 
 **Dev environment:** Windows checkout at `c:\projects\eBPF-Observability-Agent`; **build and run only inside WSL2 Ubuntu**. Never compile BPF on Windows.
 
@@ -216,7 +216,7 @@ timeline
 
 - Aya workspace, BTF, `bpf-linker`, nightly for eBPF.
 - Opt-in `smoke_probe` kprobe (`OBSAGENT_SMOKE_PROBE=1`).
-- Evidence: `docs/testing/phase-0.tdd.md`, `scripts/smoke-milestone0.sh`.
+- Evidence: `scripts/smoke-milestone0.sh`.
 
 ### Phase 1 — Connect/accept latency MVP ✅
 
@@ -224,7 +224,7 @@ timeline
 - `PENDING` map (tid → enter ts + sockaddr), `EVENTS` RingBuf, `DROPS`.
 - `SockLatencyEvent` (48 B): enter→exit syscall latency (not full TCP RTT).
 - Userspace TCP rolling aggregator + Ratatui/headless.
-- Evidence: `docs/testing/phase-1.tdd.md`, `smoke1`, `overhead` Phase 1 row.
+- Evidence: `smoke1`, `overhead` Phase 1 row.
 
 ### Phase 2 — Cleartext HTTP ✅
 
@@ -234,7 +234,7 @@ timeline
 - Userspace correlator `(tgid, fd)`, `httparse`, path `:id` normalize, HTTP agg.
 - Dual UI: HTTP default, `t` toggles TCP.
 - Testdata: Axum `latency-server` + `http-probe`.
-- Evidence: `smoke2`, `correctness2`, `docs/testing/phase-2.tdd.md`.
+- Evidence: `smoke2`, `correctness2`.
 
 ### Phase 3 — OpenSSL HTTPS ✅
 
@@ -244,11 +244,11 @@ timeline
 - Soft-fail attach if no libssl — cleartext still works.
 - Testdata: Python stdlib ssl (system OpenSSL), **not rustls**.
 - Post-review: **client-only** TLS HTTP pairing; inode dedupe of libssl paths.
-- Evidence: `smoke3`, `correctness3`, `docs/testing/phase-3.tdd.md`.
+- Evidence: `smoke3`, `correctness3`.
 
-### Phase 4 — Not started
+### Phase 4 — after this document
 
-Service map, cgroup→pod identity, OTLP, Grafana, DaemonSet. See `docs/phases/phase-4.md`, `docs/ROADMAP.md`.
+Service map, cgroup→pod identity, OTLP, Grafana, DaemonSet. See `docs/ROADMAP.md`.
 
 ---
 
@@ -361,7 +361,8 @@ flowchart TB
 | `SSL_FD` | `ssl*` | fd | Q1: recover fd on SSL I/O exit |
 | `FD_SSL` | `(tgid,fd)` | `ssl*` | Reverse map for close/`SSL_free` cleanup |
 | `EVENTS` | — | RingBuf | All typed events |
-| `DROPS` | index 0 | u64 | Failed `reserve` count |
+| `DROPS` | index 0 | u64 | Failed `reserve` count (drives `SAMPLE_N`) |
+| `FILE_DROPS` | index 0 | u64 | Failed `reserve` count for file events only |
 | `IO_SCRATCH` | cpu | `SockIoEvent` | Avoid BPF stack overflow building 288 B events |
 
 ### 7.2 Attached programs (inventory)
@@ -737,12 +738,9 @@ sequenceDiagram
 | Path | Role |
 |---|---|
 | `docs/architecture/*` | Stable design (overview, correlation, TLS, data-flow) |
-| `docs/phases/*` | Checklists + implementation plans + locked Qs |
-| `docs/testing/phase-*.tdd.md` | Gate evidence |
-| `docs/handoff/SESSION-*.md` | Session resume packs |
 | `docs/security.md` | Trust boundary / redaction |
 | `docs/overhead.md` | Measured overhead table |
-| `docs/ROADMAP.md` | Phase checklist (may lag phase-*.md) |
+| `docs/ROADMAP.md` | Phase checklist |
 
 ### 15.5 Not yet real (placeholders)
 
@@ -884,9 +882,7 @@ wsl -d Ubuntu -u root -- bash -lc '
 | [correlation.md](correlation.md) | Product correlation design |
 | [tls-interception.md](tls-interception.md) | TLS approach |
 | [PROBE_MAP.md](PROBE_MAP.md) | Attach-point inventory |
-| [phase-3-implementation-plan.md](../phases/phase-3-implementation-plan.md) | Locked Q1–Q15 |
-| [SESSION-2026-08-10-phase-3.md](../handoff/SESSION-2026-08-10-phase-3.md) | Resume coding session |
-| [ROADMAP.md](../ROADMAP.md) | What’s next (Phase 4) |
+| [ROADMAP.md](../ROADMAP.md) | What was built in each phase |
 
 ---
 
@@ -905,12 +901,3 @@ wsl -d Ubuntu -u root -- bash -lc '
                                  ▼
                          headless / Ratatui
 ```
-
-## Appendix B — Resume checklist for a new session
-
-1. Read [`SESSION-2026-08-10-phase-3.md`](../handoff/SESSION-2026-08-10-phase-3.md).
-2. `git status` — expect possible dirty review-fix files on top of `49e7af5`.
-3. `wsl-run.sh build && test-agent` → 23 passed.
-4. Root `smoke3` / `correctness3` → `/slow count=5`.
-5. Do **not** start Phase 4 unless the user asks.
-6. Do **not** commit/push unless the user asks.

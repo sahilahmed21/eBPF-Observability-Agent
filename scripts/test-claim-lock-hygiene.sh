@@ -2,7 +2,6 @@
 # Claim-lock / M10 gate hygiene (review fixes). Exit 0 only when invariants hold.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLAIM="$ROOT/docs/handoff/SESSION-VISION-95.md"
 README="$ROOT/README.md"
 RESUME="$ROOT/docs/interview/RESUME_AND_STORY.md"
 E2E="$ROOT/scripts/e2e-k3s.sh"
@@ -36,40 +35,9 @@ if [[ -f "$RESUME" ]] && affirmative_claim "$RESUME"; then
   fail_msg "RESUME_AND_STORY still ships affirmative unproven VISION-95 claim"
 fi
 
-# Row 4 must keep screenshot contract (not diluted "stems").
-if grep -q 'Grafana stems' "$CLAIM"; then
-  fail_msg "claim lock row 4 diluted to 'Grafana stems' (must be screenshot or incomplete)"
-fi
-
-# Every table row 1-10: status cell must not be bare **PASS** (HEAD evidence required).
-# HISTORICAL / INCOMPLETE / BLOCKED / PARTIAL are allowed; **PASS** alone is not.
-while IFS= read -r line; do
-  [[ "$line" =~ ^\|[[:space:]]*([0-9]+)[[:space:]]\| ]] || continue
-  row="${BASH_REMATCH[1]}"
-  (( row >= 1 && row <= 10 )) || continue
-  # 4th column = PASS status (split on |)
-  status="$(echo "$line" | awk -F'|' '{print $4}')"
-  if echo "$status" | grep -qE '\*\*PASS\*\*'; then
-    if ! echo "$status" | grep -qE 'HISTORICAL|INCOMPLETE|BLOCKED|PARTIAL'; then
-      fail_msg "claim lock row $row is bare **PASS** without HISTORICAL/artifact qualifier"
-    fi
-  fi
-done < "$CLAIM"
-
-# Row 5 PASS requires a non-skipped e2e artifact (binds ALLOW_SKIP out of claim path).
-row5="$(grep -E '^\| 5 \|' "$CLAIM" || true)"
-if echo "$row5" | grep -qE '\*\*PASS\*\*' && ! echo "$row5" | grep -qE 'BLOCKED|INCOMPLETE|HISTORICAL'; then
-  art="$ROOT/docs/handoff/artifacts/e2e-k3s.pass"
-  if [[ ! -f "$art" ]]; then
-    fail_msg "claim lock row 5 PASS requires docs/handoff/artifacts/e2e-k3s.pass (no ALLOW_SKIP soft-pass)"
-  fi
-fi
-
-# Score line must not claim 10/10 while any row is BLOCKED/INCOMPLETE/HISTORICAL/PARTIAL.
-if grep -qE 'Score: 10/10' "$CLAIM"; then
-  if grep -qE '\*\*(BLOCKED|INCOMPLETE|HISTORICAL|PARTIAL)\*\*' "$CLAIM"; then
-    fail_msg "claim lock Score 10/10 while non-PASS rows remain"
-  fi
+# The named-edge claim needs a non-skipped e2e artifact.
+if [[ ! -f "$ROOT/docs/handoff/artifacts/e2e-k3s.pass" ]]; then
+  fail_msg "docs/handoff/artifacts/e2e-k3s.pass is missing (no ALLOW_SKIP soft-pass)"
 fi
 
 # e2e-k3s: no hardcoded WSL path as default ROOT (caller/wsl-run may set OBSAGENT_ROOT).

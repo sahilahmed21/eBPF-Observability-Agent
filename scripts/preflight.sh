@@ -2,7 +2,6 @@
 # Phase 0 environment gate. Exits non-zero if anything required is missing.
 #
 # Reused as the Phase 4 DaemonSet init check and as the CI environment assertion.
-# See docs/phases/phase-0-implementation-plan.md
 set -uo pipefail
 
 fail=0
