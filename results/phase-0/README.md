@@ -1,6 +1,6 @@
 # Phase 0 audit: raw outputs
 
-Recorded 2026-12-10 on HEAD `ab64d7b`. Host: WSL2 Ubuntu, kernel `6.18.58.1-microsoft-standard-WSL2`, 16 vCPU, 7 GiB RAM, rustc 1.99.1.
+Recorded 2026-12-10 on HEAD `3146161`. Host: WSL2 Ubuntu, kernel `6.18.58.1-microsoft-standard-WSL2`, 16 vCPU, 7 GiB RAM, rustc 1.99.1.
 The release binary used (`~/.cache/obsagent-target/release/obsagent`) was built 2026-11-10 and was not rebuilt.
 
 | File | Command (from repo root, inside WSL) | Result |

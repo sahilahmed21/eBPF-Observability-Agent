@@ -1,6 +1,6 @@
 # Overhead ladder, attempt 1 (2026-12-10): INVALID, kept as a diagnostic
 
-Script: `scripts/overhead-ladder.sh 3 30 A B C D` at `ed6363e`, binary sha256 `b1cb86074fa6d11d`, kernel 6.18.58 (WSL2), k3s node.
+Script: `scripts/overhead-ladder.sh 3 30 A B C D` at `b89d98e`, binary sha256 `b1cb86074fa6d11d`, kernel 6.18.58 (WSL2), k3s node.
 Only two runs completed. **Neither is a valid measurement and neither number may be quoted.**
 
 | Run | Agent CPU, % of one core | HTTP rate achieved (target 500) | gRPC rate (target 200) | Why invalid |
